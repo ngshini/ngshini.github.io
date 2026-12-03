@@ -1944,3 +1944,34 @@ textarea.form-input::-webkit-resizer { display: none; }
 .project-img img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
 
 .blog-banner-box img { aspect-ratio: 16 / 10; object-fit: cover; width: 100%; }
+
+/*-----------------------------------*\
+  #FRESH25 - motion & 16 projects
+\*-----------------------------------*/
+
+/* project cards: entrance stagger + lively hover */
+@keyframes projIn { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.project-item.active { animation: projIn .45s ease both; }
+.project-item.active:nth-child(2) { animation-delay: .04s; }
+.project-item.active:nth-child(3) { animation-delay: .08s; }
+.project-item.active:nth-child(4) { animation-delay: .12s; }
+.project-item.active:nth-child(5) { animation-delay: .16s; }
+.project-item.active:nth-child(6) { animation-delay: .20s; }
+.project-item.active:nth-child(7) { animation-delay: .24s; }
+.project-item.active:nth-child(8) { animation-delay: .28s; }
+.project-item.active:nth-child(n+9) { animation-delay: .32s; }
+.project-item .project-img img { transition: transform .5s ease; }
+.project-item:hover .project-img img { transform: scale(1.07); }
+.project-item:hover .project-title { color: var(--orange-yellow-crayola); }
+.filter-list .filter-item button, .select-item button { transition: color .25s ease, transform .25s ease; }
+.filter-list .filter-item button:hover { transform: translateY(-2px); }
+
+/* article switch: soft rise */
+article.active { animation: fade .45s ease both; }
+
+/* stat numbers pop when counted */
+.stat-num { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .project-item.active, article.active { animation: none; }
+}
