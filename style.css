@@ -196,3 +196,9 @@ body{font-weight:500}
 .d-tile b{font-size:15.5px;font-weight:800;color:#fff}
 .d-tile span{font-size:12.5px;font-weight:600;color:var(--mut)}
 @media(max-width:560px){.domain-tiles{grid-template-columns:1fr 1fr}}
+
+/* about photo: transparent cutout */
+.image-box.cutout{background:radial-gradient(120% 95% at 50% 0%,rgba(77,163,255,.30),rgba(34,211,238,.08) 55%,rgba(255,255,255,.02));
+  border:1px solid var(--line);border-radius:18px}
+.image-box.cutout img{object-fit:contain;object-position:bottom center;aspect-ratio:4/4.3;
+  filter:drop-shadow(0 16px 26px rgba(0,0,0,.55))}
