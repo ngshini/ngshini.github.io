@@ -18,8 +18,8 @@
   <a class="logo" href="#top">NG<span>SHINI</span></a>
   <nav class="head-nav">
     <a href="#about">Giới thiệu</a>
-    <a href="#skills">Kỹ năng</a>
     <a href="#work">Dự án</a>
+    <a href="#skills">Kỹ năng</a>
     <a href="#journey">Hành trình</a>
     <a href="#contact">Liên hệ</a>
   </nav>
@@ -85,18 +85,38 @@
       <p class="rv">Mình quen làm việc theo quy trình nhóm trên Jira, Git/GitHub và CI/CD,
         có chứng chỉ Google Cloud Computing Foundations và Prepare Data for ML APIs (09/2026).
         Đang tìm cơ hội Developer part-time / fresher để đồng hành lâu dài.</p>
-      <ul class="about-points rv">
-        <li>Phát triển web — React, Next.js, TypeScript, Node.js, PHP</li>
-        <li>App desktop &amp; công cụ — Python, SQLite, Swift / SwiftUI</li>
-        <li>AI &amp; thị giác máy tính — YOLOv8, OpenCV, xử lý ảnh</li>
-        <li>IoT &amp; hệ thống nhúng — ESP32, NB-IoT, MQTT, cảm biến &amp; LiDAR</li>
-        <li>Game 3D trên trình duyệt — Three.js</li>
-        <li>Dữ liệu &amp; hạ tầng — Supabase, MySQL, Prisma, GitHub Actions CI/CD</li>
-      </ul>
+      <div class="domain-tiles rv">
+        <div class="d-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9z"/></svg><b>Web</b><span>React · Next.js · PHP</span></div>
+        <div class="d-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg><b>App Desktop</b><span>Python · Swift</span></div>
+        <div class="d-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b>AI · Thị giác</b><span>YOLOv8 · OpenCV</span></div>
+        <div class="d-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 2v3M14 2v3M10 19v3M14 19v3M2 10h3M2 14h3M19 10h3M19 14h3"/></svg><b>IoT · Nhúng</b><span>ESP32 · MQTT · LiDAR</span></div>
+        <div class="d-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M8 11v4M6 13h4"/><circle cx="16" cy="11.5" r="1" fill="currentColor"/><circle cx="18.5" cy="14.5" r="1" fill="currentColor"/></svg><b>Game 3D</b><span>Three.js</span></div>
+        <div class="d-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5V18.5c0 1.7 3.6 3 8 3s8-1.3 8-3V5.5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><b>Dữ liệu</b><span>Supabase · MySQL · CI/CD</span></div>
+      </div>
     </div>
   </div>
 </section>
 
+
+
+<!-- WORK -->
+<section class="info-section" id="work">
+  <p class="sec-label rv">Dự án đã chọn lọc</p>
+  <h2 class="display sec-big rv">SẢN PHẨM <span class="grad-text">CỦA MÌNH</span></h2>
+  <p class="sec-sub rv">Tuyển chọn từ toàn bộ 28 repo trên GitHub — mỗi dự án đều có bản chạy thật hoặc mã nguồn công khai.</p>
+
+  <div class="filter-row rv" id="filterRow">
+    <button class="chip is-on" data-f="all" type="button">Tất cả</button>
+    <button class="chip" data-f="thực tế" type="button">Thực tế</button>
+    <button class="chip" data-f="web" type="button">Web</button>
+    <button class="chip" data-f="ai" type="button">AI</button>
+    <button class="chip" data-f="iot" type="button">IoT</button>
+    <button class="chip" data-f="app" type="button">App</button>
+    <button class="chip" data-f="game" type="button">Game</button>
+  </div>
+
+  <div class="info-cards" id="cards"><!-- cards injected by app.js --></div>
+</section>
 
 <!-- SKILLS -->
 <section class="skills-section" id="skills">
@@ -149,25 +169,6 @@
       </div>
     </article>
   </div>
-</section>
-
-<!-- WORK -->
-<section class="info-section" id="work">
-  <p class="sec-label rv">Dự án đã chọn lọc</p>
-  <h2 class="display sec-big rv">SẢN PHẨM <span class="grad-text">CỦA MÌNH</span></h2>
-  <p class="sec-sub rv">Tuyển chọn từ toàn bộ 28 repo trên GitHub — mỗi dự án đều có bản chạy thật hoặc mã nguồn công khai.</p>
-
-  <div class="filter-row rv" id="filterRow">
-    <button class="chip is-on" data-f="all" type="button">Tất cả</button>
-    <button class="chip" data-f="thực tế" type="button">Thực tế</button>
-    <button class="chip" data-f="web" type="button">Web</button>
-    <button class="chip" data-f="ai" type="button">AI</button>
-    <button class="chip" data-f="iot" type="button">IoT</button>
-    <button class="chip" data-f="app" type="button">App</button>
-    <button class="chip" data-f="game" type="button">Game</button>
-  </div>
-
-  <div class="info-cards" id="cards"><!-- cards injected by app.js --></div>
 </section>
 
 <!-- JOURNEY -->
