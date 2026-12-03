@@ -165,3 +165,24 @@ section{padding:110px 28px}
 .sk-chip{font-size:13.5px;font-weight:600;color:#c8d4e0;border:1px solid var(--line);background:rgba(255,255,255,.03);padding:7px 13px;border-radius:999px}
 .sk-chip.hot{background:var(--acc);border-color:var(--acc);color:#fff}
 .sk-chip.hot::before{content:"● ";font-size:9px;vertical-align:2px}
+
+/* ---- bold type pass (Sinh: font mỏng, muốn đậm lên) ---- */
+body{font-weight:500}
+.display{letter-spacing:1px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.sec-big{-webkit-text-stroke:.6px rgba(255,255,255,.85)}
+.sec-sub{font-weight:600;color:#b9c9da}
+.hero-role{font-weight:500}
+.hero-role b{font-weight:800}
+.head nav a{font-weight:800}
+.sk-card h3{font-family:'Be Vietnam Pro',sans-serif;font-weight:800;font-size:18px;letter-spacing:.6px}
+.sk-chip{font-weight:700}
+.chip{font-weight:700}
+.card h3{letter-spacing:1.6px}
+.card p{font-weight:500;color:#aebdd0}
+.about-text p{font-weight:500}
+.j-card p{font-weight:500;color:#aebdd0}
+.j-card b{font-weight:800}
+.about-points li{font-weight:600}
+.btn{font-weight:800}
+.stat b{letter-spacing:.5px}
+.foot{font-weight:600}
