@@ -211,3 +211,12 @@ body{font-weight:500}
 .hero-info{position:relative;z-index:2;max-width:660px}
 @media(max-width:1150px){.hero-photo{height:64%;right:1%;opacity:.92}}
 @media(max-width:900px){.hero-photo{left:50%;right:auto;transform:translateX(-50%);height:62%;opacity:.55}}
+
+/* skill chip icons */
+.sk-chip{display:inline-flex;align-items:center;gap:8px}
+.sk-ic{width:17px;height:17px;flex:none}
+.sk-ic.inv{filter:invert(1)}
+.sk-chip.hot .sk-ic.inv{filter:invert(0) brightness(10)}
+/* about tiles: full-width row under the grid */
+.domain-tiles{grid-template-columns:repeat(3,1fr);max-width:1180px;margin:34px auto 0}
+@media(max-width:900px){.domain-tiles{grid-template-columns:1fr 1fr}}
