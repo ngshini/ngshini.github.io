@@ -7,7 +7,7 @@
   var K = '<span class="kw">', F = '<span class="fn">', S = '<span class="str">',
       N = '<span class="num">', C = '<span class="com">', P = '<span class="proj">', E = '</span>';
   var lines = [
-    K + 'const' + E + ' sinh = ' + K + 'new' + E + ' ' + F + 'Developer' + E + '({ role: ' + S + '"Full-stack"' + E + ', base: ' + S + '"Quận 12, TP.HCM"' + E + ' });',
+    K + 'const' + E + ' sinh = ' + K + 'new' + E + ' ' + F + 'Developer' + E + '({ domains: ' + S + '"Web · App · AI · IoT · Game"' + E + ', base: ' + S + '"Quận 12, TP.HCM"' + E + ' });',
     K + 'await' + E + ' ' + F + 'deploy' + E + '(' + P + 'AZC Global' + E + ', { url: ' + S + '"azc1.com"' + E + ', languages: ' + N + '7' + E + ' });',
     P + 'Bắp Bigsize' + E + '.orders.' + F + 'push' + E + '(order); ' + C + '// đang vận hành — người dùng thật' + E,
     'mqtt.' + F + 'on' + E + '(' + S + '"bas/telemetry"' + E + ', (d) =&gt; dashboard.' + F + 'render' + E + '(d)); ' + C + '// BAS — tàu cập cảng' + E,
@@ -27,10 +27,10 @@
   var rowsEl = document.getElementById("codeRows");
   if (rowsEl) {
     var rowsHtml = "";
-    for (var r = 0; r < 6; r++) {
+    for (var r = 0; r < 16; r++) {
       var chunk = "";
-      for (var k = 0; k < 3; k++) chunk += lines[(r * 3 + k) % lines.length] + '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;';
-      rowsHtml += '<div class="code-row" style="animation-duration:' + (52 + r * 9) + 's">' + chunk + chunk + "</div>";
+      for (var k = 0; k < 4; k++) chunk += lines[(r * 4 + k) % lines.length] + '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;';
+      rowsHtml += '<div class="code-row" style="animation-duration:' + (30 + (r % 6) * 8 + (r * 3) % 7) + 's">' + chunk + chunk + "</div>";
     }
     rowsEl.innerHTML = rowsHtml;
   }
