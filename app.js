@@ -3,28 +3,37 @@
 (function () {
   "use strict";
 
-  /* ---------- hero videos ---------- */
-  var vids = Array.prototype.slice.call(document.querySelectorAll(".hv"));
-  var names = [
-    "Tàu Happy Hunter — web 3D nhận dữ liệu thật qua MQTT",
-    "Beast Arena 3D — game đối kháng mình tự làm",
-    "Neon Runner 3D — game endless runner mình tự làm"
+  /* ---------- hero: flowing code lines (each line is a real project) ---------- */
+  var K = '<span class="kw">', F = '<span class="fn">', S = '<span class="str">',
+      N = '<span class="num">', C = '<span class="com">', P = '<span class="proj">', E = '</span>';
+  var lines = [
+    K + 'const' + E + ' sinh = ' + K + 'new' + E + ' ' + F + 'Developer' + E + '({ role: ' + S + '"Full-stack"' + E + ', base: ' + S + '"Quận 12, TP.HCM"' + E + ' });',
+    K + 'await' + E + ' ' + F + 'deploy' + E + '(' + P + 'AZC Global' + E + ', { url: ' + S + '"azc1.com"' + E + ', languages: ' + N + '7' + E + ' });',
+    P + 'Bắp Bigsize' + E + '.orders.' + F + 'push' + E + '(order); ' + C + '// đang vận hành — người dùng thật' + E,
+    'mqtt.' + F + 'on' + E + '(' + S + '"bas/telemetry"' + E + ', (d) =&gt; dashboard.' + F + 'render' + E + '(d)); ' + C + '// BAS — tàu cập cảng' + E,
+    K + 'const' + E + ' flow = ' + P + 'KimesFlow' + E + '.' + F + 'createProject' + E + '(' + S + '"Sprint mới"' + E + ');',
+    'yolo.' + F + 'detect' + E + '(frame) ' + C + '// Smart Fire → fire:' + E + ' ' + N + '0.97' + E,
+    P + 'FaceAttend' + E + '.' + F + 'markPresent' + E + '(student); ' + C + '// OpenCV · LBPH' + E,
+    'esp32.' + F + 'publish' + E + '(' + S + '"dpship/heading"' + E + ', gy271.' + F + 'read' + E + '()); ' + C + '// DPSHIP Fusion' + E,
+    P + 'Shini Tasks' + E + '.' + F + 'remind' + E + '({ hotkey: ' + S + '"Alt+E"' + E + ', store: ' + S + '"SQLite local"' + E + ' });',
+    'git push origin main ' + C + '// 28 repos &amp; vẫn đang tăng' + E,
+    'three.' + F + 'render' + E + '(' + P + 'Beast Arena 3D' + E + '); ' + C + '// game đối kháng trên trình duyệt' + E,
+    P + 'Neon Runner' + E + '.speed = ' + N + '61' + E + '; ' + C + '// km/h — đừng để quái bắt kịp' + E,
+    'ship = ' + P + 'Happy Hunter' + E + '; ship.' + F + 'sail' + E + '(waypoints); ' + C + '// dữ liệu MQTT thật' + E,
+    'latex.' + F + 'convert' + E + '(' + S + '"luan-van.docx"' + E + '); ' + C + '// Tool LaTeX' + E,
+    P + 'AZC Mart' + E + '.checkout.' + F + 'process' + E + '(cart); ' + C + '// sàn TMĐT của AZC' + E,
+    'smartTime.' + F + 'schedule' + E + '(reminders, { offlineFirst: ' + K + 'true' + E + ' }); ' + C + '// app iOS Swift' + E
   ];
-  var cur = 0, timer = null, nameEl = document.getElementById("clipName");
-  function show(i) {
-    vids[cur].classList.remove("is-on");
-    var prev = vids[cur];
-    setTimeout(function () { prev.pause(); }, 400);
-    cur = (i + vids.length) % vids.length;
-    vids[cur].classList.add("is-on");
-    var p = vids[cur].play();
-    if (p && p.catch) p.catch(function () {});
-    if (nameEl) nameEl.textContent = names[cur];
+  var rowsEl = document.getElementById("codeRows");
+  if (rowsEl) {
+    var rowsHtml = "";
+    for (var r = 0; r < 6; r++) {
+      var chunk = "";
+      for (var k = 0; k < 3; k++) chunk += lines[(r * 3 + k) % lines.length] + '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;';
+      rowsHtml += '<div class="code-row" style="animation-duration:' + (52 + r * 9) + 's">' + chunk + chunk + "</div>";
+    }
+    rowsEl.innerHTML = rowsHtml;
   }
-  function auto() { clearInterval(timer); timer = setInterval(function () { show(cur + 1); }, 7200); }
-  var nextBtn = document.getElementById("nextBtn");
-  if (nextBtn) nextBtn.addEventListener("click", function () { show(cur + 1); auto(); });
-  if (vids.length) { var p0 = vids[0].play(); if (p0 && p0.catch) p0.catch(function () {}); auto(); }
 
   /* ---------- header ---------- */
   var head = document.getElementById("head");
