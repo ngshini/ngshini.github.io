@@ -210,4 +210,4 @@ body{font-weight:500}
   mask-image:linear-gradient(180deg,#000 93%,transparent 100%)}
 .hero-info{position:relative;z-index:2;max-width:660px}
 @media(max-width:1150px){.hero-photo{height:64%;right:1%;opacity:.92}}
-@media(max-width:900px){.hero-photo{height:48%;right:-12%;opacity:.45}}
+@media(max-width:900px){.hero-photo{left:50%;right:auto;transform:translateX(-50%);height:62%;opacity:.55}}
