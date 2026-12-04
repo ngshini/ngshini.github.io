@@ -51,7 +51,7 @@ a{color:inherit}
 .hero-shade{position:absolute;inset:0;background:
   linear-gradient(180deg,rgba(7,9,12,.45) 0%,rgba(7,9,12,.15) 40%,rgba(7,9,12,.88) 88%,var(--bg) 100%),
   linear-gradient(90deg,rgba(7,9,12,.65) 0%,rgba(7,9,12,0) 55%)}
-.hero-info{position:relative;z-index:2;padding:76px 28px 30px;max-width:880px}
+.hero-info{position:relative;z-index:2;padding:96px 28px 88px;max-width:880px;height:100svh;display:flex;flex-direction:column;justify-content:flex-start}
 .hero-kicker{letter-spacing:4px;text-transform:uppercase;color:var(--acc);font-weight:700;font-size:13px;margin-bottom:14px}
 .hero-name{font-size:clamp(50px,8.6vw,96px);line-height:1.02;text-shadow:0 6px 40px rgba(0,0,0,.45)}
 .hero-role{margin-top:16px;font-size:clamp(15px,1.8vw,18px);line-height:1.6;color:#e6ebef;max-width:640px}
@@ -61,7 +61,7 @@ a{color:inherit}
 .btn-solid:hover{background:#fff;color:#0a2a52;transform:translateY(-2px)}
 .btn-ghost{border:1px solid rgba(255,255,255,.45);color:#fff;background:rgba(255,255,255,.06);backdrop-filter:blur(6px)}
 .btn-ghost:hover{border-color:var(--acc);color:var(--acc)}
-.hero-stats{display:flex;gap:clamp(18px,4vw,44px);flex-wrap:wrap;margin-top:24px}
+.hero-stats{display:flex;gap:clamp(18px,4vw,44px);flex-wrap:wrap;margin-top:auto;padding-top:24px}
 .hero-stats div{display:flex;flex-direction:column;gap:2px}
 .hero-stats strong{font-family:'Anton',Impact,sans-serif;font-size:31px;color:#fff}
 .hero-stats span{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);line-height:1.5}
