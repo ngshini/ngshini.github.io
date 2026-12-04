@@ -228,12 +228,10 @@ body{font-weight:500}
 }
 
 /* ==== skills redesign: accented cards, ghost numbers, bigger chips ==== */
-.skills-grid{counter-reset:sk}
+.skills-grid{}
 .sk-card{position:relative;overflow:hidden;padding:26px 26px 28px;border-radius:18px;display:flex;flex-direction:column;
   background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));--acc2:#4da3ff}
 .sk-card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--acc2),transparent 75%)}
-.sk-card::after{counter-increment:sk;content:counter(sk,decimal-leading-zero);
-  position:absolute;top:6px;right:16px;font-family:'Anton',Impact,sans-serif;font-size:52px;color:rgba(255,255,255,.055);pointer-events:none}
 .sk-card:nth-child(1){--acc2:#ffd479}.sk-card:nth-child(2){--acc2:#4da3ff}
 .sk-card:nth-child(3){--acc2:#7ee2a8}.sk-card:nth-child(4){--acc2:#22d3ee}
 .sk-card:nth-child(5){--acc2:#ff9e64}.sk-card:nth-child(6){--acc2:#b49ae8}
