@@ -198,7 +198,7 @@ body{font-weight:500}
 @media(max-width:560px){.domain-tiles{grid-template-columns:1fr 1fr}}
 
 /* about photo: transparent cutout */
-.image-box.cutout{background:#000;
+.image-box.cutout{background:#000}
 .image-box.cutout img{object-fit:contain;object-position:bottom center;aspect-ratio:4/4.3;
   filter:drop-shadow(0 16px 26px rgba(0,0,0,.55))}
 
@@ -226,3 +226,24 @@ body{font-weight:500}
   .hero-info{padding-top:64px}
   .hero-role{font-size:16px;line-height:1.55}
 }
+
+/* ==== skills redesign: accented cards, ghost numbers, bigger chips ==== */
+.skills-grid{align-items:start;counter-reset:sk}
+.sk-card{position:relative;overflow:hidden;padding:26px 26px 28px;border-radius:18px;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));--acc2:#4da3ff}
+.sk-card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--acc2),transparent 75%)}
+.sk-card::after{counter-increment:sk;content:counter(sk,decimal-leading-zero);
+  position:absolute;top:6px;right:16px;font-family:'Anton',Impact,sans-serif;font-size:52px;color:rgba(255,255,255,.055);pointer-events:none}
+.sk-card:nth-child(1){--acc2:#ffd479}.sk-card:nth-child(2){--acc2:#4da3ff}
+.sk-card:nth-child(3){--acc2:#7ee2a8}.sk-card:nth-child(4){--acc2:#22d3ee}
+.sk-card:nth-child(5){--acc2:#ff9e64}.sk-card:nth-child(6){--acc2:#b49ae8}
+.sk-card:hover{border-color:var(--acc2);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.sk-card h3{display:flex;align-items:center;gap:11px;font-size:18.5px;margin-bottom:18px}
+.sk-head-ic{display:inline-flex;width:34px;height:34px;flex:none;align-items:center;justify-content:center;
+  border-radius:10px;color:var(--acc2);background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.sk-head-ic svg{width:19px;height:19px}
+.sk-chips{gap:10px}
+.sk-chip{font-size:14.5px;padding:9px 15px;gap:9px;transition:.2s}
+.sk-chip .sk-ic{width:20px;height:20px}
+.sk-chip:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.35);color:#fff}
+.sk-chip.hot:hover{border-color:#fff}
