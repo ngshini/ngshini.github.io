@@ -48,13 +48,6 @@
   .box-title svg.ic{color:#0284c7}
 
 
-  /* KPI */
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:16px}
-  .kpi{padding:16px 18px;display:flex;align-items:center;gap:14px}
-  .kpi .ic-wrap{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-  .kpi .ic-wrap svg.ic{width:22px;height:22px}
-  .kpi span{display:block;color:var(--muted);font-size:11.5px;letter-spacing:.8px;text-transform:uppercase;font-weight:600}
-  .kpi b{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums}
 
   /* sensor cards */
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:18px;margin-top:18px}
@@ -74,15 +67,6 @@
   .dir span svg.ic{width:16px;height:16px}
   .dir span.forward{color:var(--ok);border-color:var(--ok);background:#ecfdf5}
   .dir span.reverse{color:var(--warn);border-color:var(--warn);background:#fffbeb}
-  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-  .stat{background:#f6fafd;border:1px solid var(--line);border-radius:13px;padding:11px 13px}
-  .stat .lb{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;
-    letter-spacing:.5px;text-transform:uppercase;font-weight:600;margin-bottom:3px}
-  .stat .lb svg.ic{width:15px;height:15px}
-  .stat b{font-size:16.5px;font-weight:700;font-variant-numeric:tabular-nums}
-  .health{display:flex;gap:16px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);
-    color:var(--muted);font-size:12px}
-  .health b{color:var(--text)}
 
   .chart-card{margin-top:18px;padding:20px 24px 14px}
   #chart{width:100%;height:300px}
@@ -103,34 +87,7 @@
 </header>
 
 <main>
-  <div class="kpis" style="margin-top:2px">
-    <div class="cardbox kpi">
-      <div class="ic-wrap" style="background:#ecfdf5;color:#059669">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.4" fill="currentColor" stroke="none"/></svg>
-      </div>
-      <div><span>Cảm biến online</span><b id="kOnline">– / 3</b></div>
-    </div>
-    <div class="cardbox kpi">
-      <div class="ic-wrap" style="background:#fff7ed;color:#ea580c">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4a2 2 0 1 0-4 0v9.3a4.5 4.5 0 1 0 4 0Z"/><path d="M12 9v6"/></svg>
-      </div>
-      <div><span>Nhiệt độ trung bình</span><b id="kTemp">–</b></div>
-    </div>
-    <div class="cardbox kpi">
-      <div class="ic-wrap" style="background:#eff6ff;color:#2563eb">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>
-      </div>
-      <div><span>Chu kỳ đọc board</span><b id="kCycles">–</b></div>
-    </div>
-    <div class="cardbox kpi">
-      <div class="ic-wrap" style="background:#f5f3ff;color:#7c3aed">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 12h-4l-3 8L9 4l-3 8H2"/></svg>
-      </div>
-      <div><span>Tổng khung hợp lệ</span><b id="kFrames">–</b></div>
-    </div>
-  </div>
-
-  <div class="grid" id="cards"></div>
+  <div class="grid" style="margin-top:2px"> id="cards"></div>
 
   <div class="cardbox chart-card">
     <div class="box-title">
@@ -153,10 +110,6 @@ let lastMsgAt = 0;
 let pendingPayload = null;
 
 const ICON = {
-  temp: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4a2 2 0 1 0-4 0v9.3a4.5 4.5 0 1 0 4 0Z"/></svg>',
-  bus: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 12h-4l-3 8L9 4l-3 8H2"/></svg>',
-  fwd: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M13 8.5 16.5 12 13 15.5"/></svg>',
-  rev: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M16 12H8M11 8.5 7.5 12 11 15.5"/></svg>',
   arrowR: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>',
   arrowL: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>',
   still: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4"/></svg>'
@@ -173,15 +126,7 @@ for (let i = 0; i < 3; i++) {
       <h2>Cảm biến ${i + 1}</h2><span class="addr">Địa chỉ Modbus ${i + 1}</span></div>
     <div class="gauge" id="gauge${i}"></div>
     <div class="dir"><span id="dir${i}">${ICON.still} CHƯA CÓ DỮ LIỆU</span></div>
-    <div class="stats">
-      <div class="stat"><div class="lb">${ICON.temp} Nhiệt độ (float #2)</div><b class="mono" id="temp${i}">--</b></div>
-      <div class="stat"><div class="lb">${ICON.bus} Trạng thái bus</div><b id="bus${i}">--</b></div>
-      <div class="stat"><div class="lb">${ICON.fwd} Tổng thuận (float #6)</div><b class="mono" id="fwd${i}">--</b></div>
-      <div class="stat"><div class="lb">${ICON.rev} Tổng ngược (float #5)</div><b class="mono" id="rev${i}">--</b></div>
-    </div>
-    <div class="health"><span>Khung OK <b class="mono" id="ok${i}">--</b></span>
-      <span>Timeout <b class="mono" id="to${i}">--</b></span>
-      <span>Lỗi CRC <b class="mono" id="crc${i}">--</b></span></div>`;
+`;
   cardsEl.appendChild(d);
 }
 
@@ -272,10 +217,7 @@ function render(p) {
   const t = new Date(p.ts * 1000);
   document.getElementById('updated').textContent =
     'Cập nhật lần cuối: ' + t.toLocaleTimeString('vi-VN') + ' · ' + t.toLocaleDateString('vi-VN');
-  let online = 0, tempSum = 0, frames = 0;
   p.sensors.forEach((s, i) => {
-    if (s.online) { online++; tempSum += s.temp; }
-    frames += s.ok;
     document.getElementById('card' + i).classList.toggle('stale', !s.online);
     document.getElementById('sdot' + i).className = 'sdot' + (s.online ? ' on' : '');
     if (gauges[i]) gauges[i].setOption({ series: [{ data: [{ value: Math.abs(s.velocity), name: 'VẬN TỐC · m/s' }] }] });
@@ -283,21 +225,10 @@ function render(p) {
     if (s.direction === 'forward') { dirEl.className = 'forward'; dirEl.innerHTML = ICON.arrowR + ' ĐANG CHẢY · CHIỀU THUẬN'; }
     else if (s.direction === 'reverse') { dirEl.className = 'reverse'; dirEl.innerHTML = ICON.arrowL + ' ĐANG CHẢY · CHIỀU NGƯỢC'; }
     else { dirEl.className = ''; dirEl.innerHTML = ICON.still + ' ĐỨNG YÊN'; }
-    document.getElementById('temp' + i).textContent = s.temp.toFixed(2) + ' °C';
-    document.getElementById('bus' + i).textContent = s.online ? 'Thông suốt' : 'Mất tín hiệu';
-    document.getElementById('fwd' + i).textContent = s.fwdTotal.toFixed(6);
-    document.getElementById('rev' + i).textContent = s.revTotal.toFixed(6);
-    document.getElementById('ok' + i).textContent = s.ok;
-    document.getElementById('to' + i).textContent = s.timeouts;
-    document.getElementById('crc' + i).textContent = s.crcErrors;
     chartData[i].push([p.ts * 1000, s.velocity]);
     if (chartData[i].length > 120) chartData[i].shift();
   });
   chart.setOption({ series: [0, 1, 2].map(i => ({ data: chartData[i] })) });
-  document.getElementById('kOnline').textContent = online + ' / 3';
-  document.getElementById('kTemp').textContent = online ? (tempSum / online).toFixed(2) + ' °C' : '–';
-  document.getElementById('kCycles').textContent = p.cycles;
-  document.getElementById('kFrames').textContent = frames;
 }
 
 const dot = document.getElementById('brokerDot');
