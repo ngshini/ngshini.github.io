@@ -4,76 +4,117 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Giám sát lưu lượng Doppler — BAS RD76-26</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#08131d; --panel:#0d2033; --panel2:#0a1a2a; --line:#1c3d5a;
-    --cyan:#22d3ee; --blue:#4da3ff; --text:#e8f4fc; --muted:#8fb6cc;
-    --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+    --bg:#050d16; --panel:rgba(16,38,58,.72); --line:rgba(56,130,180,.28);
+    --cyan:#22d3ee; --blue:#4da3ff; --violet:#a78bfa;
+    --text:#eaf6ff; --muted:#8fb6cc; --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
   }
   *{margin:0;padding:0;box-sizing:border-box}
-  body{background:radial-gradient(1200px 600px at 70% -10%,#10334f 0%,var(--bg) 55%);
-       color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;min-height:100vh}
-  header{display:flex;flex-wrap:wrap;align-items:center;gap:14px;
-         padding:20px 28px;border-bottom:1px solid var(--line);
-         background:linear-gradient(90deg,rgba(34,211,238,.08),rgba(77,163,255,.05))}
-  .logo{width:46px;height:46px;border-radius:12px;flex:0 0 auto;
-        background:linear-gradient(135deg,var(--blue),var(--cyan));
-        display:flex;align-items:center;justify-content:center;
-        font-weight:800;font-size:15px;color:#04222e;letter-spacing:.5px}
-  h1{font-size:21px;font-weight:700;letter-spacing:.4px}
-  .sub{color:var(--muted);font-size:13px;margin-top:2px}
+  body{background:
+      radial-gradient(900px 480px at 85% -10%,rgba(34,211,238,.14),transparent 60%),
+      radial-gradient(900px 520px at -10% 110%,rgba(77,163,255,.12),transparent 60%),
+      var(--bg);
+    color:var(--text);font-family:"Be Vietnam Pro",system-ui,sans-serif;min-height:100vh}
+  .mono{font-family:"JetBrains Mono",monospace}
+
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:22px 30px 18px;max-width:1280px;margin:0 auto}
+  .logo{width:52px;height:52px;border-radius:14px;flex:0 0 auto;
+    background:linear-gradient(135deg,var(--blue),var(--cyan));
+    display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:16px;color:#03222e;box-shadow:0 6px 24px rgba(34,211,238,.35)}
+  h1{font-size:23px;font-weight:800;letter-spacing:.3px}
+  h1 .grad{background:linear-gradient(90deg,var(--blue),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:13px;margin-top:3px}
   .head-right{margin-left:auto;text-align:right}
-  .pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
-        border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:600}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;
+    border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:600;backdrop-filter:blur(8px)}
   .dot{width:10px;height:10px;border-radius:50%;background:var(--warn)}
-  .dot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
-  .dot.off{background:var(--bad);box-shadow:0 0 10px var(--bad)}
-  .updated{color:var(--muted);font-size:12px;margin-top:6px}
-  main{padding:24px 28px 36px;max-width:1240px;margin:0 auto}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
-  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));
-        border:1px solid var(--line);border-radius:16px;padding:20px 22px;
-        box-shadow:0 10px 30px rgba(0,0,0,.35)}
-  .card.stale{opacity:.55}
-  .card-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-  .card-head h2{font-size:16px;font-weight:700}
-  .addr{margin-left:auto;font-size:12px;color:var(--muted);border:1px solid var(--line);
-        padding:3px 9px;border-radius:999px}
-  .sdot{width:9px;height:9px;border-radius:50%;background:var(--bad)}
-  .sdot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
-  .vel-label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1.2px;margin-top:10px}
-  .vel{display:flex;align-items:baseline;gap:8px}
-  .vel b{font-size:52px;font-weight:800;line-height:1;
-         background:linear-gradient(90deg,var(--blue),var(--cyan));
-         -webkit-background-clip:text;background-clip:text;color:transparent}
-  .vel span{color:var(--muted);font-size:16px}
-  .dir{display:inline-block;margin-top:8px;padding:5px 12px;border-radius:999px;
-       font-size:13px;font-weight:700;border:1px solid var(--line)}
-  .dir.forward{color:var(--ok);border-color:var(--ok)}
-  .dir.reverse{color:var(--warn);border-color:var(--warn)}
-  .dir.still{color:var(--muted)}
-  .rows{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px;
-        display:grid;grid-template-columns:1fr 1fr;gap:9px 14px;font-size:13.5px}
-  .rows div span{display:block;color:var(--muted);font-size:11.5px;margin-bottom:1px}
-  .rows div b{font-weight:600;font-variant-numeric:tabular-nums}
-  .health{grid-column:1/-1;display:flex;gap:14px;color:var(--muted);font-size:12px;
-          border-top:1px dashed var(--line);padding-top:9px}
+  .dot.on{background:var(--ok);box-shadow:0 0 12px var(--ok);animation:pulse 2s infinite}
+  .dot.off{background:var(--bad);box-shadow:0 0 12px var(--bad)}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+  .updated{color:var(--muted);font-size:12px;margin-top:7px}
+
+  main{padding:6px 30px 40px;max-width:1280px;margin:0 auto}
+
+  /* --- pipe visualization --- */
+  .pipe-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;
+    padding:20px 26px 24px;backdrop-filter:blur(10px);box-shadow:0 18px 44px rgba(0,0,0,.4)}
+  .pipe-card h3{font-size:12.5px;letter-spacing:1.6px;color:var(--muted);text-transform:uppercase;margin-bottom:16px}
+  .pipe{position:relative;height:64px;border-radius:32px;
+    background:linear-gradient(180deg,#12334e,#0a2036 55%,#081a2c);
+    border:1px solid var(--line);overflow:hidden}
+  .pipe::before{content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(115deg,transparent 0 26px,rgba(34,211,238,.16) 26px 40px);
+    background-size:200% 100%;animation:flowmove 1.2s linear infinite;animation-play-state:paused}
+  .pipe.flowing::before{animation-play-state:running}
+  @keyframes flowmove{from{background-position:0 0}to{background-position:-56px 0}}
+  .pipe .node{position:absolute;top:50%;transform:translate(-50%,-50%);z-index:2;
+    width:40px;height:40px;border-radius:50%;border:2px solid var(--line);
+    background:#0a1c2e;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:15px;color:var(--muted);transition:all .4s}
+  .pipe .node.live{color:#04222e;box-shadow:0 0 18px rgba(34,211,238,.55)}
+  .pipe-labels{position:relative;height:20px;margin-top:8px}
+  .pipe-labels span{position:absolute;transform:translateX(-50%);font-size:12px;color:var(--muted);white-space:nowrap}
+
+  /* --- KPI strip --- */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:16px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px;backdrop-filter:blur(10px)}
+  .kpi span{display:block;color:var(--muted);font-size:11.5px;letter-spacing:1px;text-transform:uppercase}
+  .kpi b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+
+  /* --- sensor cards --- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:18px}
+  .card{background:linear-gradient(180deg,rgba(20,48,72,.85),rgba(9,24,39,.9));
+    border:1px solid var(--line);border-radius:20px;padding:22px;position:relative;overflow:hidden;
+    box-shadow:0 18px 44px rgba(0,0,0,.4);transition:opacity .4s}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--ac,#22d3ee);opacity:.9}
+  .card.stale{opacity:.5}
+  .card-head{display:flex;align-items:center;gap:10px}
+  .card-head h2{font-size:17px;font-weight:800}
+  .sdot{width:10px;height:10px;border-radius:50%;background:var(--bad)}
+  .sdot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  .addr{margin-left:auto;font-size:11.5px;color:var(--muted);border:1px solid var(--line);padding:4px 10px;border-radius:999px}
+  .gauge-wrap{display:flex;justify-content:center;margin:8px 0 2px}
+  .gauge{position:relative;width:210px;height:210px}
+  .gauge svg{transform:rotate(-90deg)}
+  .gauge .track{stroke:rgba(56,130,180,.22)}
+  .gauge .arc{stroke:var(--ac,#22d3ee);stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.22,1,.36,1),stroke .4s;
+    filter:drop-shadow(0 0 7px var(--ac,#22d3ee))}
+  .gauge-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .gauge-center .v{font-size:44px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+  .gauge-center .u{color:var(--muted);font-size:13px;margin-top:3px}
+  .gauge-center .lb{color:var(--muted);font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;margin-bottom:5px}
+  .dir{display:flex;justify-content:center;margin-top:4px}
+  .dir span{padding:6px 16px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid var(--line);color:var(--muted)}
+  .dir span.forward{color:var(--ok);border-color:var(--ok);box-shadow:0 0 14px rgba(52,211,153,.25)}
+  .dir span.reverse{color:var(--warn);border-color:var(--warn);box-shadow:0 0 14px rgba(251,191,36,.25)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .stat{background:rgba(8,22,36,.65);border:1px solid rgba(56,130,180,.18);border-radius:12px;padding:10px 13px}
+  .stat span{display:block;color:var(--muted);font-size:11px;letter-spacing:.6px;text-transform:uppercase;margin-bottom:2px}
+  .stat b{font-size:16.5px;font-weight:700;font-variant-numeric:tabular-nums}
+  .health{display:flex;gap:16px;margin-top:14px;padding-top:12px;border-top:1px dashed rgba(56,130,180,.25);
+    color:var(--muted);font-size:12px}
   .health b{color:var(--text)}
-  .chart-card{margin-top:18px;background:linear-gradient(180deg,var(--panel),var(--panel2));
-        border:1px solid var(--line);border-radius:16px;padding:18px 22px}
-  .chart-card h3{font-size:14px;letter-spacing:.6px;color:var(--muted);
-        text-transform:uppercase;margin-bottom:10px}
-  canvas{width:100%;height:220px;display:block}
-  .legend{display:flex;gap:18px;font-size:12.5px;color:var(--muted);margin-top:8px}
-  .legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
-  footer{color:var(--muted);font-size:12px;text-align:center;padding:0 20px 26px}
+  .spark{margin-top:12px}
+  .spark canvas{width:100%;height:38px;display:block}
+
+  .chart-card{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:20px;
+    padding:20px 24px;backdrop-filter:blur(10px);box-shadow:0 18px 44px rgba(0,0,0,.4)}
+  .chart-card h3{font-size:12.5px;letter-spacing:1.6px;color:var(--muted);text-transform:uppercase;margin-bottom:12px}
+  .chart-card canvas{width:100%;height:230px;display:block}
+  .legend{display:flex;gap:20px;font-size:12.5px;color:var(--muted);margin-top:10px}
+  .legend i{display:inline-block;width:20px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
+  footer{color:var(--muted);font-size:12px;text-align:center;padding:0 20px 28px}
 </style>
 </head>
 <body>
 <header>
   <div class="logo">AIT</div>
   <div>
-    <h1>GIÁM SÁT LƯU LƯỢNG DOPPLER</h1>
+    <h1>GIÁM SÁT <span class="grad">LƯU LƯỢNG DOPPLER</span></h1>
     <div class="sub">AIT Multi-interface Isolation Controller 32 · Project RD76-26 · 3 cảm biến chung bus RS485 trên cổng J2</div>
   </div>
   <div class="head-right">
@@ -83,6 +124,27 @@
 </header>
 
 <main>
+  <div class="pipe-card">
+    <h3>Sơ đồ đường ống — vị trí 3 cảm biến trên bus J2</h3>
+    <div class="pipe" id="pipe">
+      <div class="node" id="node0" style="left:20%">1</div>
+      <div class="node" id="node1" style="left:50%">2</div>
+      <div class="node" id="node2" style="left:80%">3</div>
+    </div>
+    <div class="pipe-labels">
+      <span style="left:20%">Cảm biến 1</span>
+      <span style="left:50%">Cảm biến 2</span>
+      <span style="left:80%">Cảm biến 3</span>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><span>Cảm biến đang online</span><b id="kOnline">– / 3</b></div>
+    <div class="kpi"><span>Nhiệt độ trung bình</span><b id="kTemp">–</b></div>
+    <div class="kpi"><span>Chu kỳ đọc của board</span><b id="kCycles">–</b></div>
+    <div class="kpi"><span>Tổng khung hợp lệ</span><b id="kFrames">–</b></div>
+  </div>
+
   <div class="grid" id="cards"></div>
 
   <div class="chart-card">
@@ -96,61 +158,142 @@
   </div>
 </main>
 
-<footer>Dữ liệu truyền qua HiveMQ public broker · topic bas/BAS_FLOW_001/telemetry · cập nhật ~5 giây/lần qua cầu nối SWD trên máy Mac</footer>
+<footer>Dữ liệu truyền qua HiveMQ public broker · topic <span class="mono">bas/BAS_FLOW_001/telemetry</span> · cập nhật ~5 giây/lần qua cầu nối SWD trên máy Mac · * float #2: giá trị kiểu nhiệt độ theo bản đồ thanh ghi của cảm biến</footer>
 
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 const TOPIC = 'bas/BAS_FLOW_001/telemetry';
 const COLORS = ['#22d3ee', '#4da3ff', '#a78bfa'];
-const DIR = {
-  forward: ['dir forward', '→ CHIỀU THUẬN'],
-  reverse: ['dir reverse', '← CHIỀU NGƯỢC'],
-  still:   ['dir still',   '● ĐỨNG YÊN']
-};
-const cardsEl = document.getElementById('cards');
-const state = [null, null, null];
+const VMAX = 3.0;                       // thang vận tốc đầy của đồng hồ (m/s)
+const CIRC = 2 * Math.PI * 84;          // chu vi vòng gauge r=84
 const history = [[], [], []];
 let lastMsgAt = 0;
 
+const cardsEl = document.getElementById('cards');
 function buildCards() {
   cardsEl.innerHTML = '';
   for (let i = 0; i < 3; i++) {
     const d = document.createElement('div');
     d.className = 'card stale'; d.id = 'card' + i;
+    d.style.setProperty('--ac', COLORS[i]);
     d.innerHTML = `
       <div class="card-head"><span class="sdot" id="sdot${i}"></span>
-        <h2>Cảm biến ${i + 1}</h2><span class="addr">Modbus ${i + 1}</span></div>
-      <div class="vel-label">Vận tốc dòng chảy</div>
-      <div class="vel"><b id="vel${i}">--</b><span>m/s</span></div>
-      <span class="dir still" id="dir${i}">● CHƯA CÓ DỮ LIỆU</span>
-      <div class="rows">
-        <div><span>Nhiệt độ (float #2)</span><b id="temp${i}">--</b></div>
-        <div><span>Chu kỳ đọc board</span><b id="cyc${i}">--</b></div>
-        <div><span>Tổng thuận (float #6)</span><b id="fwd${i}">--</b></div>
-        <div><span>Tổng ngược (float #5)</span><b id="rev${i}">--</b></div>
-        <div class="health"><span>Khung OK <b id="ok${i}">--</b></span>
-          <span>Timeout <b id="to${i}">--</b></span><span>Lỗi CRC <b id="crc${i}">--</b></span></div>
-      </div>`;
+        <h2>Cảm biến ${i + 1}</h2><span class="addr">Địa chỉ Modbus ${i + 1}</span></div>
+      <div class="gauge-wrap"><div class="gauge">
+        <svg width="210" height="210" viewBox="0 0 210 210">
+          <circle class="track" cx="105" cy="105" r="84" fill="none" stroke-width="13"/>
+          <circle class="arc" id="arc${i}" cx="105" cy="105" r="84" fill="none" stroke-width="13"
+                  stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}"/>
+        </svg>
+        <div class="gauge-center">
+          <div class="lb">Vận tốc</div>
+          <div class="v mono" id="vel${i}">--</div>
+          <div class="u">m/s</div>
+        </div>
+      </div></div>
+      <div class="dir"><span id="dir${i}">CHƯA CÓ DỮ LIỆU</span></div>
+      <div class="stats">
+        <div class="stat"><span>Nhiệt độ (float #2)</span><b class="mono" id="temp${i}">--</b></div>
+        <div class="stat"><span>Trạng thái bus</span><b id="bus${i}">--</b></div>
+        <div class="stat"><span>Tổng thuận (float #6)</span><b class="mono" id="fwd${i}">--</b></div>
+        <div class="stat"><span>Tổng ngược (float #5)</span><b class="mono" id="rev${i}">--</b></div>
+      </div>
+      <div class="spark"><canvas id="spark${i}"></canvas></div>
+      <div class="health"><span>Khung OK <b class="mono" id="ok${i}">--</b></span>
+        <span>Timeout <b class="mono" id="to${i}">--</b></span>
+        <span>Lỗi CRC <b class="mono" id="crc${i}">--</b></span></div>`;
     cardsEl.appendChild(d);
   }
 }
 buildCards();
 
-function render(payload) {
+function drawSpark(i) {
+  const cv = document.getElementById('spark' + i);
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, H = cv.clientHeight;
+  if (!W) return;
+  if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const h = history[i];
+  if (h.length < 2) return;
+  let max = 0.05;
+  h.forEach(v => { max = Math.max(max, Math.abs(v)); });
+  const midY = H / 2, scale = (H / 2 - 4) / max;
+  ctx.strokeStyle = 'rgba(56,130,180,.3)';
+  ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(W, midY); ctx.stroke();
+  ctx.strokeStyle = COLORS[i]; ctx.lineWidth = 1.8; ctx.beginPath();
+  h.forEach((v, k) => {
+    const x = W - (h.length - 1 - k) * (W / 59);
+    const y = midY - v * scale;
+    k === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+}
+
+function drawChart() {
+  const cv = document.getElementById('chart');
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, H = cv.clientHeight;
+  if (!W) return;
+  if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  let max = 0.05;
+  history.forEach(h => h.forEach(v => { max = Math.max(max, Math.abs(v)); }));
+  const midY = H / 2, scale = (H / 2 - 18) / max;
+  ctx.strokeStyle = 'rgba(56,130,180,.25)'; ctx.lineWidth = 1;
+  [0.25, 0.5, 0.75].forEach(f => {
+    ctx.beginPath(); ctx.moveTo(0, H * f); ctx.lineTo(W, H * f); ctx.stroke();
+  });
+  ctx.fillStyle = '#8fb6cc'; ctx.font = '11px "Be Vietnam Pro"';
+  ctx.fillText('+' + max.toFixed(2) + ' m/s', 8, 15);
+  ctx.fillText('-' + max.toFixed(2) + ' m/s', 8, H - 8);
+  history.forEach((h, i) => {
+    if (h.length < 2) return;
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, COLORS[i] + '44'); grad.addColorStop(1, COLORS[i] + '00');
+    ctx.beginPath();
+    h.forEach((v, k) => {
+      const x = W - (h.length - 1 - k) * (W / 59);
+      const y = midY - v * scale;
+      k === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = COLORS[i]; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.lineTo(W, midY);
+    const firstX = W - (h.length - 1) * (W / 59);
+    ctx.lineTo(firstX, midY); ctx.closePath();
+    ctx.fillStyle = grad; ctx.fill();
+  });
+}
+
+function render(p) {
   lastMsgAt = Date.now();
-  const t = new Date(payload.ts * 1000);
+  const t = new Date(p.ts * 1000);
   document.getElementById('updated').textContent =
     'Cập nhật lần cuối: ' + t.toLocaleTimeString('vi-VN') + ' · ' + t.toLocaleDateString('vi-VN');
-  payload.sensors.forEach((s, i) => {
-    state[i] = s;
+  let online = 0, tempSum = 0, frames = 0, anyFlow = false;
+  p.sensors.forEach((s, i) => {
+    if (s.online) { online++; tempSum += s.temp; }
+    frames += s.ok;
+    if (Math.abs(s.velocity) > 0.03) anyFlow = true;
     document.getElementById('card' + i).classList.toggle('stale', !s.online);
     document.getElementById('sdot' + i).className = 'sdot' + (s.online ? ' on' : '');
+    const node = document.getElementById('node' + i);
+    node.classList.toggle('live', s.online);
+    node.style.background = s.online ? COLORS[i] : '#0a1c2e';
+    node.style.borderColor = s.online ? COLORS[i] : 'rgba(56,130,180,.28)';
     document.getElementById('vel' + i).textContent = Math.abs(s.velocity).toFixed(3);
-    const [cls, txt] = DIR[s.direction] || DIR.still;
+    const frac = Math.min(Math.abs(s.velocity) / VMAX, 1);
+    document.getElementById('arc' + i).style.strokeDashoffset = CIRC * (1 - frac);
     const dirEl = document.getElementById('dir' + i);
-    dirEl.className = cls; dirEl.textContent = txt;
-    document.getElementById('temp' + i).textContent = s.temp.toFixed(2) + ' °C*';
-    document.getElementById('cyc' + i).textContent = payload.cycles;
+    if (s.direction === 'forward') { dirEl.className = 'forward'; dirEl.textContent = '⟶ ĐANG CHẢY · CHIỀU THUẬN'; }
+    else if (s.direction === 'reverse') { dirEl.className = 'reverse'; dirEl.textContent = '⟵ ĐANG CHẢY · CHIỀU NGƯỢC'; }
+    else { dirEl.className = ''; dirEl.textContent = '● ĐỨNG YÊN'; }
+    document.getElementById('temp' + i).textContent = s.temp.toFixed(2) + ' °C';
+    document.getElementById('bus' + i).textContent = s.online ? 'Thông suốt' : 'Mất tín hiệu';
     document.getElementById('fwd' + i).textContent = s.fwdTotal.toFixed(6);
     document.getElementById('rev' + i).textContent = s.revTotal.toFixed(6);
     document.getElementById('ok' + i).textContent = s.ok;
@@ -158,51 +301,24 @@ function render(payload) {
     document.getElementById('crc' + i).textContent = s.crcErrors;
     history[i].push(s.velocity);
     if (history[i].length > 60) history[i].shift();
+    drawSpark(i);
   });
+  document.getElementById('pipe').classList.toggle('flowing', anyFlow);
+  document.getElementById('kOnline').textContent = online + ' / 3';
+  document.getElementById('kTemp').textContent = online ? (tempSum / online).toFixed(2) + ' °C' : '–';
+  document.getElementById('kCycles').textContent = p.cycles;
+  document.getElementById('kFrames').textContent = frames;
   drawChart();
 }
-
-function drawChart() {
-  const cv = document.getElementById('chart');
-  const dpr = window.devicePixelRatio || 1;
-  const W = cv.clientWidth, H = cv.clientHeight;
-  if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
-  const ctx = cv.getContext('2d');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, W, H);
-  let max = 0.05;
-  history.forEach(h => h.forEach(v => { max = Math.max(max, Math.abs(v)); }));
-  const midY = H / 2, scale = (H / 2 - 14) / max;
-  ctx.strokeStyle = '#1c3d5a'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(W, midY); ctx.stroke();
-  ctx.fillStyle = '#8fb6cc'; ctx.font = '11px sans-serif';
-  ctx.fillText('+' + max.toFixed(2), 6, 14);
-  ctx.fillText('-' + max.toFixed(2), 6, H - 6);
-  history.forEach((h, i) => {
-    if (h.length < 2) return;
-    ctx.strokeStyle = COLORS[i]; ctx.lineWidth = 2; ctx.beginPath();
-    h.forEach((v, k) => {
-      const x = W - (h.length - 1 - k) * (W / 59);
-      const y = midY - v * scale;
-      k === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-    });
-    ctx.stroke();
-  });
-}
-window.addEventListener('resize', drawChart);
+window.addEventListener('resize', () => { drawChart(); for (let i = 0; i < 3; i++) drawSpark(i); });
 
 const dot = document.getElementById('brokerDot');
 const btxt = document.getElementById('brokerText');
 const client = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', { reconnectPeriod: 3000 });
-client.on('connect', () => {
-  dot.className = 'dot on'; btxt.textContent = 'Đã kết nối broker';
-  client.subscribe(TOPIC);
-});
+client.on('connect', () => { dot.className = 'dot on'; btxt.textContent = 'Đã kết nối broker'; client.subscribe(TOPIC); });
 client.on('reconnect', () => { dot.className = 'dot'; btxt.textContent = 'Đang kết nối lại…'; });
 client.on('close', () => { dot.className = 'dot off'; btxt.textContent = 'Mất kết nối broker'; });
-client.on('message', (topic, msg) => {
-  try { render(JSON.parse(msg.toString())); } catch (e) { /* bỏ qua gói lỗi */ }
-});
+client.on('message', (topic, msg) => { try { render(JSON.parse(msg.toString())); } catch (e) {} });
 setInterval(() => {
   if (lastMsgAt && Date.now() - lastMsgAt > 20000) {
     document.getElementById('updated').textContent = 'Quá 20 giây chưa có dữ liệu mới — kiểm tra board / cầu nối trên máy Mac';
