@@ -47,24 +47,6 @@
     letter-spacing:1.4px;color:var(--muted);text-transform:uppercase}
   .box-title svg.ic{color:#0284c7}
 
-  /* pipe */
-  .pipe-card{padding:20px 26px 22px}
-  .pipe{position:relative;height:60px;border-radius:30px;margin-top:16px;
-    background:linear-gradient(180deg,#dbeffb,#b9ddf7 55%,#a5d3f5);
-    border:1px solid #9ecdf2;overflow:hidden;
-    box-shadow:inset 0 3px 8px rgba(255,255,255,.8),inset 0 -6px 12px rgba(2,132,199,.18)}
-  .pipe::before{content:"";position:absolute;inset:0;
-    background:repeating-linear-gradient(115deg,transparent 0 26px,rgba(255,255,255,.55) 26px 40px);
-    background-size:200% 100%;animation:flowmove 1.1s linear infinite;animation-play-state:paused}
-  .pipe.flowing::before{animation-play-state:running}
-  @keyframes flowmove{from{background-position:0 0}to{background-position:-56px 0}}
-  .pipe .node{position:absolute;top:50%;transform:translate(-50%,-50%);z-index:2;
-    width:40px;height:40px;border-radius:50%;border:2.5px solid #fff;
-    background:#e2e8f0;display:flex;align-items:center;justify-content:center;
-    font-weight:800;font-size:15px;color:#64748b;transition:all .4s;box-shadow:0 4px 12px rgba(31,78,121,.25)}
-  .pipe .node.live{color:#fff}
-  .pipe-labels{position:relative;height:20px;margin-top:9px}
-  .pipe-labels span{position:absolute;transform:translateX(-50%);font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
 
   /* KPI */
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:16px}
@@ -121,24 +103,7 @@
 </header>
 
 <main>
-  <div class="cardbox pipe-card">
-    <div class="box-title">
-      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h4l2.5-6 3 12 3-9 2 3H22"/></svg>
-      Sơ đồ đường ống — vị trí 3 cảm biến trên bus J2
-    </div>
-    <div class="pipe" id="pipe">
-      <div class="node" id="node0" style="left:20%">1</div>
-      <div class="node" id="node1" style="left:50%">2</div>
-      <div class="node" id="node2" style="left:80%">3</div>
-    </div>
-    <div class="pipe-labels">
-      <span style="left:20%">Cảm biến 1</span>
-      <span style="left:50%">Cảm biến 2</span>
-      <span style="left:80%">Cảm biến 3</span>
-    </div>
-  </div>
-
-  <div class="kpis">
+  <div class="kpis" style="margin-top:2px">
     <div class="cardbox kpi">
       <div class="ic-wrap" style="background:#ecfdf5;color:#059669">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.4" fill="currentColor" stroke="none"/></svg>
@@ -307,16 +272,12 @@ function render(p) {
   const t = new Date(p.ts * 1000);
   document.getElementById('updated').textContent =
     'Cập nhật lần cuối: ' + t.toLocaleTimeString('vi-VN') + ' · ' + t.toLocaleDateString('vi-VN');
-  let online = 0, tempSum = 0, frames = 0, anyFlow = false;
+  let online = 0, tempSum = 0, frames = 0;
   p.sensors.forEach((s, i) => {
     if (s.online) { online++; tempSum += s.temp; }
     frames += s.ok;
-    if (Math.abs(s.velocity) > 0.03) anyFlow = true;
     document.getElementById('card' + i).classList.toggle('stale', !s.online);
     document.getElementById('sdot' + i).className = 'sdot' + (s.online ? ' on' : '');
-    const node = document.getElementById('node' + i);
-    node.classList.toggle('live', s.online);
-    node.style.background = s.online ? COLORS[i] : '#e2e8f0';
     if (gauges[i]) gauges[i].setOption({ series: [{ data: [{ value: Math.abs(s.velocity), name: 'VẬN TỐC · m/s' }] }] });
     const dirEl = document.getElementById('dir' + i);
     if (s.direction === 'forward') { dirEl.className = 'forward'; dirEl.innerHTML = ICON.arrowR + ' ĐANG CHẢY · CHIỀU THUẬN'; }
@@ -333,7 +294,6 @@ function render(p) {
     if (chartData[i].length > 120) chartData[i].shift();
   });
   chart.setOption({ series: [0, 1, 2].map(i => ({ data: chartData[i] })) });
-  document.getElementById('pipe').classList.toggle('flowing', anyFlow);
   document.getElementById('kOnline').textContent = online + ' / 3';
   document.getElementById('kTemp').textContent = online ? (tempSum / online).toFixed(2) + ' °C' : '–';
   document.getElementById('kCycles').textContent = p.cycles;
