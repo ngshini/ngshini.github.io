@@ -85,7 +85,7 @@
   .sdot.on{background:var(--ok);box-shadow:0 0 0 4px rgba(5,150,105,.16)}
   .addr{margin-left:auto;font-size:11.5px;color:var(--muted);border:1px solid var(--line);
     padding:4px 10px;border-radius:999px;background:#f6fafd;font-weight:600}
-  .gauge{width:100%;height:218px}
+  .gauge{width:100%;height:216px}
   .dir{display:flex;justify-content:center;margin-top:2px}
   .dir span{display:inline-flex;align-items:center;gap:7px;padding:6px 16px;border-radius:999px;
     font-size:13px;font-weight:700;border:1.5px solid var(--line);color:var(--muted);background:#f6fafd}
@@ -185,6 +185,7 @@ const TOPIC = 'bas/BAS_FLOW_001/telemetry';
 const COLORS = ['#0891b2', '#2563eb', '#7c3aed'];
 const VMAX = 3.0;
 let lastMsgAt = 0;
+let pendingPayload = null;
 
 const ICON = {
   temp: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4a2 2 0 1 0-4 0v9.3a4.5 4.5 0 1 0 4 0Z"/></svg>',
@@ -196,89 +197,113 @@ const ICON = {
   still: '<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4"/></svg>'
 };
 
+/* ---------- build card DOM first (no charts yet) ---------- */
 const cardsEl = document.getElementById('cards');
-const gauges = [];
-function buildCards() {
-  cardsEl.innerHTML = '';
-  for (let i = 0; i < 3; i++) {
-    const d = document.createElement('div');
-    d.className = 'cardbox card stale'; d.id = 'card' + i;
-    d.style.setProperty('--ac', COLORS[i]);
-    d.innerHTML = `
-      <div class="card-head"><span class="sdot" id="sdot${i}"></span>
-        <h2>Cảm biến ${i + 1}</h2><span class="addr">Địa chỉ Modbus ${i + 1}</span></div>
-      <div class="gauge" id="gauge${i}"></div>
-      <div class="dir"><span id="dir${i}">${ICON.still} CHƯA CÓ DỮ LIỆU</span></div>
-      <div class="stats">
-        <div class="stat"><div class="lb">${ICON.temp} Nhiệt độ (float #2)</div><b class="mono" id="temp${i}">--</b></div>
-        <div class="stat"><div class="lb">${ICON.bus} Trạng thái bus</div><b id="bus${i}">--</b></div>
-        <div class="stat"><div class="lb">${ICON.fwd} Tổng thuận (float #6)</div><b class="mono" id="fwd${i}">--</b></div>
-        <div class="stat"><div class="lb">${ICON.rev} Tổng ngược (float #5)</div><b class="mono" id="rev${i}">--</b></div>
-      </div>
-      <div class="health"><span>Khung OK <b class="mono" id="ok${i}">--</b></span>
-        <span>Timeout <b class="mono" id="to${i}">--</b></span>
-        <span>Lỗi CRC <b class="mono" id="crc${i}">--</b></span></div>`;
-    cardsEl.appendChild(d);
-
-    const g = echarts.init(document.getElementById('gauge' + i));
-    g.setOption({
-      series: [{
-        type: 'gauge', startAngle: 210, endAngle: -30, min: 0, max: VMAX,
-        radius: '100%', center: ['50%', '58%'],
-        progress: { show: true, width: 15, roundCap: true,
-          itemStyle: { color: COLORS[i], shadowColor: COLORS[i], shadowBlur: 12 } },
-        axisLine: { lineStyle: { width: 15, color: [[1, '#e3edf7']] } },
-        axisTick: { distance: -24, length: 7, lineStyle: { color: '#b8cddd', width: 1.5 } },
-        splitLine: { distance: -29, length: 11, lineStyle: { color: '#9db8cf', width: 2 } },
-        axisLabel: { distance: -8, color: '#64809a', fontSize: 10.5,
-          fontFamily: 'Be Vietnam Pro', formatter: v => v.toFixed(1) },
-        pointer: { icon: 'path://M2,-2 L-2,-2 L0,-88 Z', length: '62%', width: 5,
-          itemStyle: { color: '#33536e' } },
-        anchor: { show: true, size: 13, itemStyle: { color: '#33536e', borderColor: '#fff', borderWidth: 2.5 } },
-        detail: { valueAnimation: true, offsetCenter: [0, '38%'],
-          fontSize: 31, fontWeight: 800, fontFamily: 'JetBrains Mono', color: '#0f2438',
-          formatter: v => v.toFixed(3) },
-        title: { offsetCenter: [0, '66%'], fontSize: 12.5, color: '#64809a',
-          fontFamily: 'Be Vietnam Pro', fontWeight: 600 },
-        data: [{ value: 0, name: 'VẬN TỐC · m/s' }]
-      }]
-    });
-    gauges.push(g);
-  }
+for (let i = 0; i < 3; i++) {
+  const d = document.createElement('div');
+  d.className = 'cardbox card stale'; d.id = 'card' + i;
+  d.style.setProperty('--ac', COLORS[i]);
+  d.innerHTML = `
+    <div class="card-head"><span class="sdot" id="sdot${i}"></span>
+      <h2>Cảm biến ${i + 1}</h2><span class="addr">Địa chỉ Modbus ${i + 1}</span></div>
+    <div class="gauge" id="gauge${i}"></div>
+    <div class="dir"><span id="dir${i}">${ICON.still} CHƯA CÓ DỮ LIỆU</span></div>
+    <div class="stats">
+      <div class="stat"><div class="lb">${ICON.temp} Nhiệt độ (float #2)</div><b class="mono" id="temp${i}">--</b></div>
+      <div class="stat"><div class="lb">${ICON.bus} Trạng thái bus</div><b id="bus${i}">--</b></div>
+      <div class="stat"><div class="lb">${ICON.fwd} Tổng thuận (float #6)</div><b class="mono" id="fwd${i}">--</b></div>
+      <div class="stat"><div class="lb">${ICON.rev} Tổng ngược (float #5)</div><b class="mono" id="rev${i}">--</b></div>
+    </div>
+    <div class="health"><span>Khung OK <b class="mono" id="ok${i}">--</b></span>
+      <span>Timeout <b class="mono" id="to${i}">--</b></span>
+      <span>Lỗi CRC <b class="mono" id="crc${i}">--</b></span></div>`;
+  cardsEl.appendChild(d);
 }
-buildCards();
 
-/* ---- main chart (ECharts) ---- */
-const chart = echarts.init(document.getElementById('chart'));
+/* ---------- charts: init only after layout + fonts settle, with ResizeObserver ---------- */
+const gauges = [null, null, null];
+let chart = null;
 const chartData = [[], [], []];
 function hexA(hex, a) {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`;
 }
-chart.setOption({
-  grid: { left: 48, right: 22, top: 36, bottom: 30 },
-  tooltip: { trigger: 'axis', valueFormatter: v => (v == null ? '–' : v.toFixed(3) + ' m/s') },
-  legend: { top: 2, right: 4, textStyle: { fontFamily: 'Be Vietnam Pro', color: '#64809a' },
-    data: ['Cảm biến 1', 'Cảm biến 2', 'Cảm biến 3'] },
-  xAxis: { type: 'time', axisLabel: { color: '#64809a', fontFamily: 'Be Vietnam Pro',
-      formatter: '{HH}:{mm}:{ss}' },
-    axisLine: { lineStyle: { color: '#c9dcee' } }, splitLine: { show: false } },
-  yAxis: { type: 'value', name: 'm/s', nameTextStyle: { color: '#64809a' },
-    axisLabel: { color: '#64809a' },
-    splitLine: { lineStyle: { color: '#e6eef7' } } },
-  series: [0, 1, 2].map(i => ({
-    name: 'Cảm biến ' + (i + 1), type: 'line', smooth: true, symbol: 'circle',
-    symbolSize: 5, showSymbol: false, sampling: 'lttb',
-    lineStyle: { width: 2.4, color: COLORS[i] },
-    itemStyle: { color: COLORS[i] },
-    areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
-      colorStops: [{ offset: 0, color: hexA(COLORS[i], .28) }, { offset: 1, color: hexA(COLORS[i], .01) }] } },
-    data: chartData[i]
-  }))
-});
+function gaugeOption(i) {
+  return {
+    series: [{
+      type: 'gauge', startAngle: 210, endAngle: -30, min: 0, max: VMAX,
+      radius: '88%', center: ['50%', '56%'],
+      progress: { show: true, width: 14, roundCap: true,
+        itemStyle: { color: COLORS[i], shadowColor: COLORS[i], shadowBlur: 10 } },
+      axisLine: { lineStyle: { width: 14, color: [[1, '#e3edf7']] } },
+      axisTick: { distance: -22, length: 6, lineStyle: { color: '#b8cddd', width: 1.5 } },
+      splitLine: { distance: -26, length: 10, lineStyle: { color: '#9db8cf', width: 2 } },
+      axisLabel: { distance: -2, color: '#64809a', fontSize: 10.5,
+        fontFamily: 'Be Vietnam Pro', formatter: v => v.toFixed(1) },
+      pointer: { icon: 'path://M2,-2 L-2,-2 L0,-80 Z', length: '58%', width: 5,
+        itemStyle: { color: '#33536e' } },
+      anchor: { show: true, size: 12, itemStyle: { color: '#33536e', borderColor: '#fff', borderWidth: 2.5 } },
+      detail: { valueAnimation: true, offsetCenter: [0, '36%'],
+        fontSize: 30, fontWeight: 800, fontFamily: 'JetBrains Mono', color: '#0f2438',
+        formatter: v => v.toFixed(3) },
+      title: { offsetCenter: [0, '64%'], fontSize: 12.5, color: '#64809a',
+        fontFamily: 'Be Vietnam Pro', fontWeight: 600 },
+      data: [{ value: 0, name: 'VẬN TỐC · m/s' }]
+    }]
+  };
+}
+function initCharts() {
+  if (typeof echarts === 'undefined') { setTimeout(initCharts, 300); return; }
+  for (let i = 0; i < 3; i++) {
+    if (!gauges[i]) {
+      gauges[i] = echarts.init(document.getElementById('gauge' + i));
+      gauges[i].setOption(gaugeOption(i));
+    }
+  }
+  if (!chart) {
+    chart = echarts.init(document.getElementById('chart'));
+    chart.setOption({
+      grid: { left: 48, right: 22, top: 36, bottom: 30 },
+      tooltip: { trigger: 'axis', valueFormatter: v => (v == null ? '–' : v.toFixed(3) + ' m/s') },
+      legend: { top: 2, right: 4, textStyle: { fontFamily: 'Be Vietnam Pro', color: '#64809a' },
+        data: ['Cảm biến 1', 'Cảm biến 2', 'Cảm biến 3'] },
+      xAxis: { type: 'time', axisLabel: { color: '#64809a', fontFamily: 'Be Vietnam Pro',
+          formatter: '{HH}:{mm}:{ss}' },
+        axisLine: { lineStyle: { color: '#c9dcee' } }, splitLine: { show: false } },
+      yAxis: { type: 'value', name: 'm/s', nameTextStyle: { color: '#64809a' },
+        axisLabel: { color: '#64809a' },
+        splitLine: { lineStyle: { color: '#e6eef7' } } },
+      series: [0, 1, 2].map(i => ({
+        name: 'Cảm biến ' + (i + 1), type: 'line', smooth: true, symbol: 'circle',
+        symbolSize: 5, showSymbol: false, sampling: 'lttb',
+        lineStyle: { width: 2.4, color: COLORS[i] },
+        itemStyle: { color: COLORS[i] },
+        areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+          colorStops: [{ offset: 0, color: hexA(COLORS[i], .28) }, { offset: 1, color: hexA(COLORS[i], .01) }] } },
+        data: chartData[i]
+      }))
+    });
+  }
+  resizeAll();
+  if (pendingPayload) { const p = pendingPayload; pendingPayload = null; render(p); }
+}
+function resizeAll() {
+  gauges.forEach(g => { if (g) g.resize(); });
+  if (chart) chart.resize();
+}
+if ('ResizeObserver' in window) {
+  const ro = new ResizeObserver(() => resizeAll());
+  document.querySelectorAll('.gauge, #chart').forEach(el => ro.observe(el));
+}
+window.addEventListener('resize', resizeAll);
+window.addEventListener('load', () => setTimeout(initCharts, 60));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(resizeAll, 30));
+setTimeout(initCharts, 1200); /* fallback nếu sự kiện load bị trễ */
 
+/* ---------- data ---------- */
 function render(p) {
   lastMsgAt = Date.now();
+  if (!chart) { pendingPayload = p; return; }
   const t = new Date(p.ts * 1000);
   document.getElementById('updated').textContent =
     'Cập nhật lần cuối: ' + t.toLocaleTimeString('vi-VN') + ' · ' + t.toLocaleDateString('vi-VN');
@@ -292,7 +317,7 @@ function render(p) {
     const node = document.getElementById('node' + i);
     node.classList.toggle('live', s.online);
     node.style.background = s.online ? COLORS[i] : '#e2e8f0';
-    gauges[i].setOption({ series: [{ data: [{ value: Math.abs(s.velocity), name: 'VẬN TỐC · m/s' }] }] });
+    if (gauges[i]) gauges[i].setOption({ series: [{ data: [{ value: Math.abs(s.velocity), name: 'VẬN TỐC · m/s' }] }] });
     const dirEl = document.getElementById('dir' + i);
     if (s.direction === 'forward') { dirEl.className = 'forward'; dirEl.innerHTML = ICON.arrowR + ' ĐANG CHẢY · CHIỀU THUẬN'; }
     else if (s.direction === 'reverse') { dirEl.className = 'reverse'; dirEl.innerHTML = ICON.arrowL + ' ĐANG CHẢY · CHIỀU NGƯỢC'; }
@@ -314,7 +339,6 @@ function render(p) {
   document.getElementById('kCycles').textContent = p.cycles;
   document.getElementById('kFrames').textContent = frames;
 }
-window.addEventListener('resize', () => { chart.resize(); gauges.forEach(g => g.resize()); });
 
 const dot = document.getElementById('brokerDot');
 const btxt = document.getElementById('brokerText');
