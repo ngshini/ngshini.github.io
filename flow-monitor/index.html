@@ -41,6 +41,12 @@
   @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
   .updated{color:var(--muted);font-size:12px;margin-top:7px}
 
+  nav{display:flex;gap:10px;padding:0 30px;max-width:1280px;margin:0 auto 6px}
+  nav a{text-decoration:none;padding:8px 18px;border-radius:999px;font-size:13.5px;font-weight:700;
+    color:var(--muted);background:var(--card);border:1px solid var(--line)}
+  nav a.active{color:#fff;background:linear-gradient(90deg,#0284c7,#06b6d4);border-color:transparent;
+    box-shadow:0 6px 16px rgba(2,132,199,.30)}
+
   main{padding:4px 30px 40px;max-width:1280px;margin:0 auto}
   .cardbox{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
   .box-title{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:700;
@@ -87,6 +93,11 @@
     <div class="updated" id="updated">Chưa có dữ liệu</div>
   </div>
 </header>
+
+<nav>
+  <a href="index.html" class="active">Lưu lượng Doppler</a>
+  <a href="tilt.html">Độ nghiêng SEN0386</a>
+</nav>
 
 <main>
   <div class="grid" id="cards" style="margin-top:2px"></div>

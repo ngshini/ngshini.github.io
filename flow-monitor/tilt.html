@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Giám sát độ nghiêng SEN0386 — BAS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef3f9; --card:#ffffff; --line:#dde7f2;
+    --c1:#0891b2; --c2:#2563eb; --c3:#7c3aed;
+    --text:#0f2438; --muted:#64809a;
+    --ok:#059669; --warn:#d97706; --bad:#dc2626;
+    --shadow:0 10px 30px rgba(31,78,121,.10),0 2px 6px rgba(31,78,121,.06);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:
+      radial-gradient(900px 420px at 90% -10%,rgba(34,211,238,.20),transparent 60%),
+      radial-gradient(800px 420px at -10% 0%,rgba(77,163,255,.16),transparent 60%),
+      var(--bg);
+    color:var(--text);font-family:"Be Vietnam Pro",system-ui,sans-serif;min-height:100vh}
+  .mono{font-family:"JetBrains Mono",monospace}
+  svg.ic{width:19px;height:19px;flex:0 0 auto}
+
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:24px 30px 16px;max-width:1280px;margin:0 auto}
+  .logo{width:54px;height:54px;border-radius:15px;flex:0 0 auto;
+    background:linear-gradient(135deg,#38bdf8,#2563eb);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:16px;color:#fff;box-shadow:0 8px 22px rgba(37,99,235,.35)}
+  h1{font-size:23px;font-weight:800;letter-spacing:.2px}
+  h1 .grad{background:linear-gradient(90deg,#0284c7,#06b6d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:13px;margin-top:3px}
+  .head-right{margin-left:auto;text-align:right}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;
+    background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);
+    font-size:13px;font-weight:600}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--warn)}
+  .dot.on{background:var(--ok);box-shadow:0 0 0 4px rgba(5,150,105,.18);animation:pulse 2s infinite}
+  .dot.off{background:var(--bad);box-shadow:0 0 0 4px rgba(220,38,38,.15)}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+  .updated{color:var(--muted);font-size:12px;margin-top:7px}
+
+  nav{display:flex;gap:10px;padding:0 30px;max-width:1280px;margin:0 auto 6px}
+  nav a{text-decoration:none;padding:8px 18px;border-radius:999px;font-size:13.5px;font-weight:700;
+    color:var(--muted);background:var(--card);border:1px solid var(--line)}
+  nav a.active{color:#fff;background:linear-gradient(90deg,#0284c7,#06b6d4);border-color:transparent;
+    box-shadow:0 6px 16px rgba(2,132,199,.30)}
+
+  main{padding:4px 30px 40px;max-width:1280px;margin:0 auto}
+  .cardbox{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+  .box-title{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:700;
+    letter-spacing:1.4px;color:var(--muted);text-transform:uppercase}
+  .box-title svg.ic{color:#0284c7}
+
+  .top{display:grid;grid-template-columns:380px 1fr;gap:18px;margin-top:14px}
+  @media (max-width:900px){.top{grid-template-columns:1fr}}
+  .horizon-card{padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px;transition:opacity .4s}
+  .horizon-card.stale{opacity:.55}
+  .horizon{width:290px;height:290px;border-radius:50%;overflow:hidden;position:relative;flex:0 0 auto;
+    border:6px solid #33536e;box-shadow:inset 0 0 0 3px #fff,0 14px 30px rgba(31,78,121,.22);background:#38bdf8}
+  .horizon .world{position:absolute;left:-50%;top:-50%;width:200%;height:200%;
+    background:linear-gradient(to bottom,#38bdf8 0%,#7dd3fc 49.6%,#f5f0e6 49.6%,#b45309 50.4%,#92400e 100%);
+    will-change:transform}
+  .horizon .world::after{content:"";position:absolute;left:0;right:0;top:50%;height:3px;background:#fff;transform:translateY(-50%)}
+  .ladder{position:absolute;left:50%;top:50%;width:90px;margin-left:-45px;border-top:2px solid rgba(255,255,255,.85)}
+  .ladder.l1{transform:translateY(-38px)} .ladder.l2{transform:translateY(38px)}
+  .ladder.l3{transform:translateY(-76px);width:56px;margin-left:-28px} .ladder.l4{transform:translateY(76px);width:56px;margin-left:-28px}
+  .fixed-mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;pointer-events:none}
+  .roll-num{font-size:15px;font-weight:700;color:var(--muted)}
+  .roll-num b{color:var(--text);font-family:"JetBrains Mono",monospace;font-size:19px}
+
+  .angles{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media (max-width:700px){.angles{grid-template-columns:1fr}}
+  .angle-card{padding:20px 22px;position:relative;overflow:hidden;transition:opacity .4s}
+  .angle-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--ac)}
+  .angle-card.stale{opacity:.55}
+  .angle-card .lb{font-size:12.5px;font-weight:700;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase}
+  .angle-card .val{font-family:"JetBrains Mono",monospace;font-size:42px;font-weight:700;margin-top:6px}
+  .angle-card .val small{font-size:19px;color:var(--muted)}
+  .angle-card .desc{font-size:12.5px;color:var(--muted);margin-top:4px}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}
+  .stat{padding:14px 16px}
+  .stat .lb{font-size:11.5px;font-weight:700;letter-spacing:1.1px;color:var(--muted);text-transform:uppercase}
+  .stat .val{font-family:"JetBrains Mono",monospace;font-size:20px;font-weight:700;margin-top:4px}
+  .stat .val small{font-size:12px;color:var(--muted);font-weight:500}
+
+  .chart-card{margin-top:18px;padding:20px 24px 14px}
+  .strip-row{display:flex;align-items:stretch;gap:12px;margin-top:8px}
+  .strip-lb{flex:0 0 86px;display:flex;align-items:center;font-size:13px;font-weight:700}
+  .strip{flex:1;height:104px;min-width:0}
+  footer{color:var(--muted);font-size:12px;text-align:center;padding:0 20px 28px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">AIT</div>
+  <div>
+    <h1>GIÁM SÁT <span class="grad">ĐỘ NGHIÊNG SEN0386</span></h1>
+    <div class="sub">Cảm biến nghiêng DFRobot SEN0386 (WT61PC) · qua RS485 vào mạch ATM ESP32 · thiết bị BAS_TILT_001</div>
+  </div>
+  <div class="head-right">
+    <div class="pill"><span class="dot" id="brokerDot"></span><span id="brokerText">Đang kết nối broker…</span></div>
+    <div class="updated" id="updated">Chưa có dữ liệu</div>
+  </div>
+</header>
+
+<nav>
+  <a href="index.html">Lưu lượng Doppler</a>
+  <a href="tilt.html" class="active">Độ nghiêng SEN0386</a>
+</nav>
+
+<main>
+  <div class="top">
+    <div class="cardbox horizon-card" id="horizonCard">
+      <div class="box-title" style="align-self:flex-start">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v3M12 18v3"/></svg>
+        Mặt phẳng nghiêng (trời / đất)
+      </div>
+      <div class="horizon">
+        <div class="world" id="world">
+          <div class="ladder l1"></div><div class="ladder l2"></div>
+          <div class="ladder l3"></div><div class="ladder l4"></div>
+        </div>
+        <svg class="fixed-mark" width="150" height="60" viewBox="0 0 150 60">
+          <path d="M10 30 L55 30 L75 44 L95 30 L140 30" fill="none" stroke="#fbbf24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="75" cy="30" r="5" fill="#fbbf24"/>
+        </svg>
+      </div>
+      <div class="roll-num">ROLL <b id="rollMini">--</b>° · PITCH <b id="pitchMini">--</b>°</div>
+    </div>
+
+    <div>
+      <div class="angles">
+        <div class="cardbox angle-card" style="--ac:#0891b2" id="ac0">
+          <div class="lb">Nghiêng X · Roll</div>
+          <div class="val"><span id="roll">--</span><small>°</small></div>
+          <div class="desc">Nghiêng trái / phải quanh trục X</div>
+        </div>
+        <div class="cardbox angle-card" style="--ac:#2563eb" id="ac1">
+          <div class="lb">Nghiêng Y · Pitch</div>
+          <div class="val"><span id="pitch">--</span><small>°</small></div>
+          <div class="desc">Nghiêng trước / sau quanh trục Y</div>
+        </div>
+        <div class="cardbox angle-card" style="--ac:#7c3aed" id="ac2">
+          <div class="lb">Xoay Z · Yaw</div>
+          <div class="val"><span id="yaw">--</span><small>°</small></div>
+          <div class="desc">Góc phương vị quanh trục Z</div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="cardbox stat"><div class="lb">Gia tốc X</div><div class="val"><span id="accX">--</span> <small>g</small></div></div>
+        <div class="cardbox stat"><div class="lb">Gia tốc Y</div><div class="val"><span id="accY">--</span> <small>g</small></div></div>
+        <div class="cardbox stat"><div class="lb">Gia tốc Z</div><div class="val"><span id="accZ">--</span> <small>g</small></div></div>
+        <div class="cardbox stat"><div class="lb">Gyro X</div><div class="val"><span id="gyroX">--</span> <small>°/s</small></div></div>
+        <div class="cardbox stat"><div class="lb">Gyro Y</div><div class="val"><span id="gyroY">--</span> <small>°/s</small></div></div>
+        <div class="cardbox stat"><div class="lb">Gyro Z</div><div class="val"><span id="gyroZ">--</span> <small>°/s</small></div></div>
+        <div class="cardbox stat"><div class="lb">Nhiệt độ</div><div class="val"><span id="temp">--</span> <small>°C</small></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cardbox chart-card">
+    <div class="box-title">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 14l4-5 3.5 3L19 6"/></svg>
+      Biểu đồ góc nghiêng theo thời gian (°)
+    </div>
+    <div class="strip-row"><div class="strip-lb" style="color:#0891b2">Roll (X)</div><div class="strip" id="strip0"></div></div>
+    <div class="strip-row"><div class="strip-lb" style="color:#2563eb">Pitch (Y)</div><div class="strip" id="strip1"></div></div>
+  </div>
+</main>
+
+<footer>Dữ liệu truyền qua HiveMQ public broker · topic <span class="mono">bas/BAS_TILT_001/telemetry</span> · ESP32 trên mạch ATM gửi trực tiếp qua WiFi mỗi 2 giây · SEN0386 tự phát khung WitMotion 9600 baud qua RS485</footer>
+
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script>
+const TOPIC = 'bas/BAS_TILT_001/telemetry';
+const COLORS = ['#0891b2', '#2563eb'];
+let lastMsgAt = 0;
+let pendingPayload = null;
+
+const strips = [null, null];
+const chartData = [[], []];
+function hexA(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`;
+}
+function initCharts() {
+  if (typeof echarts === 'undefined') { setTimeout(initCharts, 300); return; }
+  for (let i = 0; i < 2; i++) {
+    if (!strips[i]) {
+      const st = echarts.init(document.getElementById('strip' + i));
+      const bound = v => Math.max(5, Math.max(Math.abs(v.min), Math.abs(v.max)) * 1.3);
+      st.setOption({
+        grid: { left: 46, right: 14, top: 10, bottom: i === 1 ? 22 : 6 },
+        tooltip: { trigger: 'axis', valueFormatter: v => (v == null ? '–' : v.toFixed(2) + ' °') },
+        xAxis: { type: 'time',
+          axisLabel: { show: i === 1, color: '#64809a', fontFamily: 'Be Vietnam Pro',
+            formatter: '{HH}:{mm}:{ss}' },
+          axisLine: { lineStyle: { color: '#c9dcee' } }, splitLine: { show: false } },
+        yAxis: { type: 'value', min: v => -bound(v), max: v => bound(v),
+          axisLabel: { color: '#64809a', fontSize: 10.5, formatter: v => v.toFixed(1) },
+          splitLine: { lineStyle: { color: '#e6eef7' } } },
+        series: [{ name: i === 0 ? 'Roll' : 'Pitch', type: 'line', smooth: true,
+          symbol: 'circle', symbolSize: 5, showSymbol: false, sampling: 'lttb',
+          lineStyle: { width: 2.2, color: COLORS[i] }, itemStyle: { color: COLORS[i] },
+          markLine: { silent: true, symbol: 'none',
+            lineStyle: { color: '#b8cddd', type: 'dashed', width: 1 }, data: [{ yAxis: 0 }] },
+          areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+            colorStops: [{ offset: 0, color: hexA(COLORS[i], .25) }, { offset: 1, color: hexA(COLORS[i], .01) }] } },
+          data: chartData[i] }]
+      });
+      strips[i] = st;
+    }
+  }
+  resizeAll();
+  if (pendingPayload) { const p = pendingPayload; pendingPayload = null; render(p); }
+}
+function resizeAll() { strips.forEach(s => { if (s) s.resize(); }); }
+if ('ResizeObserver' in window) {
+  const ro = new ResizeObserver(() => resizeAll());
+  document.querySelectorAll('.strip').forEach(el => ro.observe(el));
+}
+window.addEventListener('resize', resizeAll);
+window.addEventListener('load', () => setTimeout(initCharts, 60));
+setTimeout(initCharts, 1200);
+
+const fmt = (v, d) => (typeof v === 'number' && isFinite(v)) ? v.toFixed(d) : '--';
+function render(p) {
+  lastMsgAt = Date.now();
+  const now = new Date();
+  document.getElementById('updated').textContent =
+    'Cập nhật lần cuối: ' + now.toLocaleTimeString('vi-VN') + ' · ' + now.toLocaleDateString('vi-VN');
+  document.getElementById('horizonCard').classList.remove('stale');
+  for (let i = 0; i < 3; i++) document.getElementById('ac' + i).classList.remove('stale');
+
+  document.getElementById('roll').textContent = fmt(p.roll, 2);
+  document.getElementById('pitch').textContent = fmt(p.pitch, 2);
+  document.getElementById('yaw').textContent = fmt(p.yaw, 2);
+  document.getElementById('rollMini').textContent = fmt(p.roll, 1);
+  document.getElementById('pitchMini').textContent = fmt(p.pitch, 1);
+  document.getElementById('accX').textContent = fmt(p.accX, 2);
+  document.getElementById('accY').textContent = fmt(p.accY, 2);
+  document.getElementById('accZ').textContent = fmt(p.accZ, 2);
+  document.getElementById('gyroX').textContent = fmt(p.gyroX, 1);
+  document.getElementById('gyroY').textContent = fmt(p.gyroY, 1);
+  document.getElementById('gyroZ').textContent = fmt(p.gyroZ, 1);
+  document.getElementById('temp').textContent = fmt(p.temp, 1);
+
+  if (typeof p.roll === 'number' && typeof p.pitch === 'number') {
+    const pitchPx = Math.max(-70, Math.min(70, p.pitch * 2.2));
+    document.getElementById('world').style.transform =
+      `rotate(${-p.roll}deg) translateY(${pitchPx}px)`;
+  }
+
+  if (!strips[0]) { pendingPayload = p; return; }
+  const t = Date.now();
+  chartData[0].push([t, p.roll]);
+  chartData[1].push([t, p.pitch]);
+  chartData.forEach(a => { if (a.length > 180) a.shift(); });
+  strips.forEach((st, i) => { if (st) st.setOption({ series: [{ data: chartData[i] }] }); });
+}
+
+const dot = document.getElementById('brokerDot');
+const btxt = document.getElementById('brokerText');
+const client = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', { reconnectPeriod: 3000 });
+client.on('connect', () => { dot.className = 'dot on'; btxt.textContent = 'Đã kết nối broker'; client.subscribe(TOPIC); });
+client.on('reconnect', () => { dot.className = 'dot'; btxt.textContent = 'Đang kết nối lại…'; });
+client.on('close', () => { dot.className = 'dot off'; btxt.textContent = 'Mất kết nối broker'; });
+client.on('message', (topic, msg) => { try { render(JSON.parse(msg.toString())); } catch (e) {} });
+setInterval(() => {
+  if (lastMsgAt && Date.now() - lastMsgAt > 15000) {
+    document.getElementById('updated').textContent = 'Quá 15 giây chưa có dữ liệu mới — kiểm tra WiFi / nguồn của mạch ATM';
+    document.getElementById('horizonCard').classList.add('stale');
+    for (let i = 0; i < 3; i++) document.getElementById('ac' + i).classList.add('stale');
+  }
+}, 5000);
+</script>
+</body>
+</html>
