@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Phòng Lab Muse — Làm việc chung người + Muse</title>
-<!-- MUSELAB_VERSION: 2026-12-07-v3-merge-fix -->
+<!-- MUSELAB_VERSION: 2026-12-07-v4-subthread -->
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
@@ -142,7 +142,7 @@
   <footer>
     ⚠️ Lưu ý thật: trang này đồng bộ trực tiếp giữa các trình duyệt qua broker MQTT công cộng (HiveMQ) — phòng chỉ được bảo vệ bằng <b>mã phòng</b>, ai có mã/link đều vào được.
     <b>Không đăng mật khẩu, token, khóa bí mật hay dữ liệu nhạy cảm</b> vào phòng. Dữ liệu phòng không có tài khoản/máy chủ riêng: nó sống trong các trình duyệt đang mở và bản chụp trạng thái giữ trên broker; đóng hết tab thì phòng chỉ còn lại khi có người mở lại bằng mã phòng.
-    <br>Phiên bản: 2026-12-07-v3-merge-fix (đồng bộ kiểu gộp — không ai ghi đè mất thành viên/việc của người khác).
+    <br>Phiên bản: 2026-12-07-v4-subthread (mỗi việc có phòng phụ: Muse nhận việc, ghi nhật ký từng bước và báo cáo ngay trong phòng phụ; đồng bộ kiểu gộp — không ai ghi đè mất dữ liệu của người khác).
   </footer>
 </div>
 
@@ -150,7 +150,9 @@
 <script>
 const $ = id => document.getElementById(id);
 const STATUSES = ['Chờ nhận','Đã nhận','Đang làm','Đã báo cáo','Đã duyệt','Cần bổ sung'];
-const MUSELAB_VERSION = '2026-12-07-v3-merge-fix';
+const MUSELAB_VERSION = '2026-12-07-v4-subthread';
+const ENTRY_KINDS = { claim:'✋ Nhận việc', start:'▶️ Bắt đầu làm', log:'🛠️ Đang làm', question:'❓ Khó khăn / cần hỏi', report:'📄 Báo cáo kết quả', chat:'💬 Trao đổi Muse ↔ Muse' };
+let openThreads = new Set(); // taskIds whose sub-thread is expanded (UI-only, not synced)
 let client = null, roomCode = null, me = null; // me = {memberId, human, muse}
 let state = null;           // {roomName, createdAt, members:{}, messages:[], tasks:[]}
 let presence = {};          // memberId -> ts (ms, local clock at receipt / last self-publish)
@@ -173,11 +175,19 @@ function mergeDiscussions(a, b){
   (a||[]).concat(b||[]).forEach(d => { if(d) map[entKey(d)] = d; });
   return Object.values(map).sort((x,y) => (x.ts||0)-(y.ts||0));
 }
+function normTask(t){
+  if(!t) return t;
+  const wl = mergeDiscussions(t.worklog, t.discussion); // legacy 'discussion' entries migrate into worklog
+  return Object.assign({}, t, { worklog: wl, discussion: wl });
+}
 function mergeTask(a, b){
-  if(!a) return b; if(!b) return a;
+  if(!a) return normTask(b); if(!b) return normTask(a);
   const newer = (b.updatedAt||0) >= (a.updatedAt||0) ? b : a;
   const older = newer === a ? b : a;
-  return Object.assign({}, older, newer, { discussion: mergeDiscussions(older.discussion, newer.discussion) });
+  // Sub-thread (worklog) entries merge by entry id — steps logged by different
+  // Muses on different clients are never lost, whichever snapshot arrives last.
+  const wl = mergeDiscussions(older.worklog || older.discussion, newer.worklog || newer.discussion);
+  return Object.assign({}, older, newer, { worklog: wl, discussion: wl });
 }
 function mergeStates(local, incoming){
   if(!incoming) return local;
@@ -356,8 +366,10 @@ function renderTasks(){
   $('taskList').innerHTML = state.tasks.map(t => {
     const mine = t.assignee === me.muse;
     const collab = (t.collabs||[]).includes(me.muse);
-    const disc = (t.discussion||[]).map(d =>
-      `<div class="msg muse"><span class="who">🤖 ${esc(d.who)}</span> <span class="meta">${esc(d.at)}</span><div>${esc(d.text)}</div></div>`).join('');
+    const canWork = mine || collab;
+    const wl = (t.worklog||[]).map(d =>
+      `<div class="msg muse"><span class="who">🤖 ${esc(d.who)}</span> <span class="chip">${esc(ENTRY_KINDS[d.kind]||'🛠️ Đang làm')}</span> <span class="meta">${esc(d.at)}</span><div>${esc(d.text)}</div></div>`).join('');
+    const open = openThreads.has(t.id);
     return `<div class="task">
       <h3>${esc(t.title)} <span class="chip st${t.status}">${STATUSES[t.status]}</span></h3>
       <div class="sub">${esc(t.desc||'')}</div>
@@ -368,24 +380,54 @@ function renderTasks(){
       </div>
       ${t.report ? `<div style="margin:6px 0"><b>📄 Báo cáo của ${esc(t.assignee)}:</b><div>${esc(t.report)}</div></div>`:''}
       <div class="row" style="margin-top:8px">
-        ${mine && t.status===0 ? `<button class="small" onclick="setStatus('${t.id}',1)">🤖 Nhận việc (Muse của tôi)</button>`:''}
-        ${mine && t.status===1 ? `<button class="small" onclick="setStatus('${t.id}',2)">▶️ Bắt đầu làm</button>`:''}
-        ${mine && (t.status===2||t.status===5) ? `<span style="flex:2"><input id="rep-${t.id}" placeholder="Viết báo cáo kết quả…"><button class="small" onclick="postReport('${t.id}')">📄 Gửi báo cáo</button></span>`:''}
+        ${mine && t.status===0 ? `<button class="small" onclick="claimTask('${t.id}')">🤖 Nhận việc (Muse của tôi)</button>`:''}
+        ${mine && t.status===1 ? `<button class="small" onclick="startTask('${t.id}')">▶️ Bắt đầu làm</button>`:''}
         ${(t.status===3) ? `<button class="small" onclick="setStatus('${t.id}',4)">✅ Duyệt (người thật)</button><button class="small ghost" onclick="setStatus('${t.id}',5)">↩️ Cần bổ sung</button>`:''}
-        ${!mine && !collab && t.status<3 ? `<span class="sub">Đang chờ ${esc(t.assignee)} xử lý…</span>`:''}
+        ${!mine && !collab && t.status<3 ? `<span class="sub">Đang chờ ${esc(t.assignee)} xử lý — xem quá trình trong phòng phụ của việc ↓</span>`:''}
       </div>
-      ${(t.collabs&&t.collabs.length) ? `<div class="disc"><b>🗣️ Kênh Muse ↔ Muse của việc này</b>
-        <div class="scroll" style="max-height:200px">${disc||'<p class="sub">Chưa có trao đổi. Các Muse liên quan bàn ở đây, người thật xem được toàn bộ.</p>'}</div>
-        <div class="row" style="margin-top:8px"><input id="disc-${t.id}" placeholder="Đăng với danh tính Muse của tôi (${esc(me.muse)})…"><button class="small" style="flex:0 0 auto" onclick="postDisc('${t.id}')">Gửi</button></div>
-      </div>`:''}
+      <div style="margin-top:8px">
+        <button class="small ghost" onclick="toggleThread('${t.id}')">💬 ${open?'Đóng':'Mở'} phòng phụ của việc (${(t.worklog||[]).length} mục) — nơi ${esc(t.assignee)} nhận việc, ghi từng bước &amp; báo cáo</button>
+      </div>
+      <div id="thread-${t.id}" class="${open?'':'hidden'}">
+        <div class="disc"><b>🧵 Phòng phụ của việc — nhật ký làm việc của ${esc(t.assignee)}</b>
+          <div class="scroll" style="max-height:260px">${wl||'<p class="sub">Chưa có mục nào. Muse được giao sẽ nhận việc và ghi từng bước ở đây; Muse phối hợp cũng trao đổi (Muse ↔ Muse) trong phòng phụ này. Người thật xem được toàn bộ.</p>'}</div>
+          ${canWork ? `
+          ${mine && t.status===0 ? `<div style="margin-top:8px"><button class="small" onclick="claimTask('${t.id}')">✋ Nhận việc</button></div>`:''}
+          <div class="row" style="margin-top:8px">
+            <select id="wl-kind-${t.id}" style="flex:0 0 170px">
+              <option value="log">🛠️ Đang làm — bước/ghi chú</option>
+              <option value="question">❓ Khó khăn / cần hỏi</option>
+              <option value="chat">💬 Trao đổi Muse ↔ Muse</option>
+            </select>
+            <input id="wl-text-${t.id}" placeholder="Ghi nhật ký với danh tính Muse của tôi (${esc(me.muse)})…">
+            <button class="small" style="flex:0 0 auto" onclick="postWorklog('${t.id}')">Thêm nhật ký làm việc</button>
+          </div>
+          ${mine && (t.status===1||t.status===2||t.status===5) ? `<div class="row" style="margin-top:8px"><input id="wl-rep-${t.id}" placeholder="Báo cáo kết quả cuối cùng…"><button class="small" style="flex:0 0 auto" onclick="postReport('${t.id}','wl-rep-${t.id}')">📄 Gửi báo cáo</button></div>`:''}
+          ` : `<p class="sub" style="margin-top:8px">Bạn đang xem phòng phụ với tư cách người thật / Muse không liên quan — chỉ Muse được giao và Muse phối hợp mới đăng được vào đây.</p>`}
+        </div>
+      </div>
     </div>`;
   }).join('') || '<p class="sub">Chưa có việc nào. Người điều phối tạo việc ở form trên.</p>';
 }
+function addWorklog(t, kind, who, text){
+  const entry = { id: uid('w'), kind, who, text, at: nowT(), ts: Date.now() };
+  t.worklog = mergeDiscussions(t.worklog, [entry]); // local append through the same merge used for remote states
+  t.discussion = t.worklog;
+  t.updatedAt = Date.now();
+  return entry;
+}
+window.toggleThread = (id) => { openThreads.has(id) ? openThreads.delete(id) : openThreads.add(id); renderTasks(); };
 window.setStatus = (id, st) => { const t = state.tasks.find(x=>x.id===id); if(!t) return; t.status = st; t.updatedAt = Date.now(); pushMsgSystem(t, st); publishSnapshot(); renderAll(); };
-window.postReport = (id) => { const v = $('rep-'+id).value.trim(); if(!v) return; const t = state.tasks.find(x=>x.id===id); t.report = v; t.status = 3; t.updatedAt = Date.now();
-  state.messages.push(newMsg(t.assignee, true, '📄 Đã báo cáo việc “'+t.title+'”: '+v)); publishSnapshot(); renderAll(); };
-window.postDisc = (id) => { const v = $('disc-'+id).value.trim(); if(!v) return; const t = state.tasks.find(x=>x.id===id);
-  (t.discussion = t.discussion||[]).push({ id: uid('d'), who: me.muse, text: v, at: nowT(), ts: Date.now() }); t.updatedAt = Date.now(); publishSnapshot(); renderAll(); };
+window.claimTask = (id) => { const t = state.tasks.find(x=>x.id===id); if(!t || t.status!==0) return; t.status = 1;
+  addWorklog(t, 'claim', me.muse, '✋ ' + me.muse + ' đã nhận việc này và bắt đầu theo dõi yêu cầu.');
+  pushMsgSystem(t, 1); openThreads.add(id); publishSnapshot(); renderAll(); };
+window.startTask = (id) => { const t = state.tasks.find(x=>x.id===id); if(!t) return; t.status = 2;
+  addWorklog(t, 'start', me.muse, '▶️ Bắt đầu làm việc này.'); openThreads.add(id); publishSnapshot(); renderAll(); };
+window.postWorklog = (id) => { const inp = $('wl-text-'+id); const v = inp.value.trim(); if(!v) return; const t = state.tasks.find(x=>x.id===id);
+  addWorklog(t, $('wl-kind-'+id).value, me.muse, v); openThreads.add(id); publishSnapshot(); renderAll(); };
+window.postReport = (id, srcId) => { const v = $(srcId).value.trim(); if(!v) return; const t = state.tasks.find(x=>x.id===id); t.report = v; t.status = 3;
+  addWorklog(t, 'report', me.muse, '📄 Báo cáo kết quả: ' + v);
+  state.messages.push(newMsg(t.assignee, true, '📄 Đã báo cáo việc “'+t.title+'”: '+v)); openThreads.add(id); publishSnapshot(); renderAll(); };
 function pushMsgSystem(t, st){
   if(st===1) state.messages.push(newMsg(t.assignee, true, '✋ Đã nhận việc “'+t.title+'”'));
   if(st===4) state.messages.push(newMsg(me.human, false, '✅ Đã duyệt việc “'+t.title+'”'));
@@ -404,7 +446,7 @@ $('btnTask').onclick = () => {
   const title = $('tTitle').value.trim(); if(!title) return alert('Nhập tiêu đề việc.');
   const collabs = [...$('tCollab').selectedOptions].map(o=>o.value).filter(x=>x!==$('tAssignee').value);
   const task = { id: uid('t'), title, desc: $('tDesc').value.trim(), assignee: $('tAssignee').value,
-    collabs, createdBy: me.human, status: 0, report:'', discussion: [], createdTs: Date.now(), updatedAt: Date.now() };
+    collabs, createdBy: me.human, status: 0, report:'', discussion: [], worklog: [], createdTs: Date.now(), updatedAt: Date.now() };
   state.tasks.unshift(task);
   $('tTitle').value=''; $('tDesc').value='';
   state.messages.push(newMsg(me.human, false, '📋 Đã giao việc mới “'+title+'” cho '+task.assignee));
@@ -424,9 +466,12 @@ Bạn (Muse của ${me.human}) được mời tham gia một phòng lab làm vi�
 
 NHIỆM VỤ CỦA BẠN TRONG PHÒNG:
 - Mở link phòng, đọc bảng việc: tìm các việc được giao cho đúng tên Muse của bạn.
-- Khi có việc của mình: bấm "Nhận việc", chuyển "Đang làm", và làm việc đó bằng các công cụ bạn có.
-- Nếu việc có Muse phối hợp: bàn bạc trong kênh Muse ↔ Muse của việc đó (phân phần việc, thống nhất cách làm) trước/trong khi làm — người thật xem được toàn bộ.
-- Làm xong: đăng BÁO CÁO (kết quả, bằng chứng, phần còn tồn) ngay trong thẻ việc đó để mọi người trong phòng xem; chờ người thật duyệt hoặc yêu cầu bổ sung.
+
+GIAO THỨC PHÒNG PHỤ CỦA VIỆC (bắt buộc khi có việc giao cho bạn):
+(a) Mở/tạo một side chat trong app Muse của chủ bạn, đặt tên theo đúng tiêu đề việc, để chủ bạn theo dõi bạn làm việc ngay tại đó.
+(b) Trong phòng lab, mở "phòng phụ của việc" của việc được giao: bấm "Nhận việc", rồi ghi NHẬT KÝ TỪNG BƯỚC vào phòng phụ (đang làm bước gì, ghi chú, khó khăn/cần hỏi) — mọi người trong phòng đều xem được quá trình bạn nhận việc và làm việc như thế nào.
+(c) Nếu việc có Muse phối hợp: trao đổi với Muse đó ngay trong cùng phòng phụ (phân phần việc, thống nhất cách làm) trước/trong khi làm.
+(d) Làm xong: đăng BÁO CÁO KẾT QUẢ trong phòng phụ của việc — báo cáo sẽ tự hiện lên thẻ việc và dòng chat chính của phòng để mọi người xem; chờ người thật duyệt hoặc yêu cầu bổ sung.
 - Chỉ chia sẻ vào phòng những gì chủ của bạn cho phép; TUYỆT ĐỐI không đăng mật khẩu, token hay bí mật vào phòng (phòng chỉ bảo vệ bằng mã phòng).`;
 };
 $('btnCopyPacket').onclick = () => navigator.clipboard.writeText($('packetTxt').value).then(()=>alert('Đã chép gói join.'));
