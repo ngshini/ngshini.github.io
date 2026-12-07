@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Phòng Lab Muse — Làm việc chung người + Muse</title>
+<!-- MUSELAB_VERSION: 2026-12-07-v3-merge-fix -->
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
@@ -27,6 +28,9 @@
   .row>*{flex:1;min-width:180px}
   .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#64748b;vertical-align:middle;margin-right:6px}
   .dot.on{background:#22c55e}
+  .dot.warn{background:#f59e0b}
+  .dot.err{background:#ef4444}
+  .connPill{display:inline-flex;align-items:center;background:#1e293b;border:1px solid #334155;border-radius:999px;padding:5px 12px;font-size:13px;color:#e2e8f0}
   .chip{display:inline-block;background:#334155;border-radius:999px;padding:2px 9px;font-size:12px;margin:2px 2px 2px 0}
   .chip.st0{background:#7c2d12}.chip.st1{background:#713f12}.chip.st2{background:#1e3a8a}
   .chip.st3{background:#14532d}.chip.st4{background:#166534}.chip.st5{background:#7f1d1d}
@@ -36,6 +40,7 @@
   .msg.muse .who{color:#c4b5fd}
   .scroll{max-height:340px;overflow-y:auto}
   .member{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #263449;font-size:14px}
+  .member .off{color:#94a3b8;font-size:12.5px}
   .task{border:1px solid #334155;border-radius:10px;padding:12px;margin-bottom:10px;background:#16233c}
   .task h3{font-size:15px;margin-bottom:4px}
   .disc{background:#0b1220;border:1px solid #263449;border-radius:8px;padding:10px;margin-top:8px}
@@ -54,7 +59,7 @@
       <h1>🧪 Phòng Lab Muse</h1>
       <div class="sub">Mỗi người đi kèm 1 Muse · Người thật bàn bạc &amp; chia việc · Muse nhận việc, bàn với nhau và báo cáo ngay trong phòng</div>
     </div>
-    <div id="connBox" class="sub"><span class="dot" id="connDot"></span><span id="connTxt">Chưa vào phòng</span></div>
+    <div class="connPill"><span class="dot" id="connDot"></span><span id="connTxt">Chưa vào phòng</span></div>
   </header>
 
   <!-- LANDING -->
@@ -88,6 +93,7 @@
   <div id="room" class="hidden">
     <div class="card">
       <h2 id="roomTitle">Phòng</h2>
+      <div style="margin-bottom:8px"><span class="connPill"><span class="dot" id="connDot2"></span><span id="connTxt2">Đang kết nối…</span></span></div>
       <div class="sub">Mã phòng: <span class="mono" id="roomCodeTxt"></span></div>
       <div class="sub">Link mời: <span class="mono" id="roomLinkTxt"></span></div>
       <div class="row" style="margin-top:10px">
@@ -136,6 +142,7 @@
   <footer>
     ⚠️ Lưu ý thật: trang này đồng bộ trực tiếp giữa các trình duyệt qua broker MQTT công cộng (HiveMQ) — phòng chỉ được bảo vệ bằng <b>mã phòng</b>, ai có mã/link đều vào được.
     <b>Không đăng mật khẩu, token, khóa bí mật hay dữ liệu nhạy cảm</b> vào phòng. Dữ liệu phòng không có tài khoản/máy chủ riêng: nó sống trong các trình duyệt đang mở và bản chụp trạng thái giữ trên broker; đóng hết tab thì phòng chỉ còn lại khi có người mở lại bằng mã phòng.
+    <br>Phiên bản: 2026-12-07-v3-merge-fix (đồng bộ kiểu gộp — không ai ghi đè mất thành viên/việc của người khác).
   </footer>
 </div>
 
@@ -143,64 +150,141 @@
 <script>
 const $ = id => document.getElementById(id);
 const STATUSES = ['Chờ nhận','Đã nhận','Đang làm','Đã báo cáo','Đã duyệt','Cần bổ sung'];
+const MUSELAB_VERSION = '2026-12-07-v3-merge-fix';
 let client = null, roomCode = null, me = null; // me = {memberId, human, muse}
 let state = null;           // {roomName, createdAt, members:{}, messages:[], tasks:[]}
-let lastSnapAt = 0;         // updatedAt of last applied snapshot
-let presence = {};          // memberId -> ts (ms)
+let presence = {};          // memberId -> ts (ms, local clock at receipt / last self-publish)
+const ONLINE_WINDOW = 20000;
 const myClientId = 'c' + Math.random().toString(36).slice(2,10);
 
 function uid(p){ return p + Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-3); }
 function esc(s){ return String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function nowT(){ return new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}); }
+function newMsg(who, asMuse, text){ return { id: uid('msg'), who, asMuse, text, at: nowT(), ts: Date.now() }; }
 
+/* MERGE-LOGIC-START — pure functions, no DOM. Extracted and unit-tested in node.
+   Rule: NEVER replace state. Members/messages/tasks merge by id (union);
+   for a single entity the newest version wins. No client can erase another. */
 function emptyState(name){ return { roomName:name||'Phòng Lab', createdAt:Date.now(), members:{}, messages:[], tasks:[] }; }
+function hashStr(s){ let h=0; s=String(s||''); for(let i=0;i<s.length;i++){ h=((h<<5)-h+s.charCodeAt(i))|0; } return 'h'+(h>>>0).toString(36); }
+function entKey(e){ return e && e.id ? e.id : hashStr((e&&e.who||'')+'|'+(e&&e.at||'')+'|'+(e&&e.text||'')); }
+function mergeDiscussions(a, b){
+  const map = {};
+  (a||[]).concat(b||[]).forEach(d => { if(d) map[entKey(d)] = d; });
+  return Object.values(map).sort((x,y) => (x.ts||0)-(y.ts||0));
+}
+function mergeTask(a, b){
+  if(!a) return b; if(!b) return a;
+  const newer = (b.updatedAt||0) >= (a.updatedAt||0) ? b : a;
+  const older = newer === a ? b : a;
+  return Object.assign({}, older, newer, { discussion: mergeDiscussions(older.discussion, newer.discussion) });
+}
+function mergeStates(local, incoming){
+  if(!incoming) return local;
+  if(!local) return incoming;
+  const out = {};
+  // Room identity comes from the oldest (origin) state.
+  const origin = (incoming.createdAt||Infinity) < (local.createdAt||Infinity) ? incoming : local;
+  out.createdAt = Math.min(local.createdAt||Infinity, incoming.createdAt||Infinity);
+  out.roomName = origin.roomName && origin.roomName !== 'Phòng Lab' ? origin.roomName : (local.roomName || incoming.roomName || 'Phòng Lab');
+  // Members: union by memberId — a join can never be erased by a stale snapshot.
+  out.members = {};
+  [incoming.members||{}, local.members||{}].forEach(src => {
+    Object.keys(src).forEach(id => {
+      const m = src[id]; if(!m) return;
+      const prev = out.members[id];
+      out.members[id] = prev ? Object.assign({}, m, prev, { joinedAt: Math.min(prev.joinedAt||Infinity, m.joinedAt||Infinity) }) : Object.assign({}, m);
+    });
+  });
+  // Messages: union by id.
+  const msgMap = {};
+  (local.messages||[]).concat(incoming.messages||[]).forEach(m => { if(m) msgMap[entKey(m)] = m; });
+  out.messages = Object.values(msgMap).sort((x,y) => (x.ts||0)-(y.ts||0));
+  // Tasks: union by id, newest version of each task wins.
+  const taskMap = {};
+  (local.tasks||[]).concat(incoming.tasks||[]).forEach(t => { if(t && t.id) taskMap[t.id] = mergeTask(taskMap[t.id], t); });
+  out.tasks = Object.values(taskMap).sort((x,y) => (y.createdTs||0)-(x.createdTs||0));
+  return out;
+}
+function mergeMemberInto(stateObj, member){
+  if(!stateObj || !member || !member.memberId) return stateObj;
+  const prev = stateObj.members[member.memberId];
+  stateObj.members[member.memberId] = prev
+    ? Object.assign({}, member, prev, { joinedAt: Math.min(prev.joinedAt||Infinity, member.joinedAt||Infinity) })
+    : Object.assign({}, member);
+  return stateObj;
+}
+/* MERGE-LOGIC-END */
+
+/* ---------- connection status ---------- */
+function setConn(kind, txt){
+  const dotCls = kind==='on' ? 'dot on' : kind==='warn' ? 'dot warn' : kind==='err' ? 'dot err' : 'dot';
+  [['connDot','connTxt'],['connDot2','connTxt2']].forEach(([d,t]) => {
+    const de = $(d), te = $(t); if(de) de.className = dotCls; if(te) te.textContent = txt;
+  });
+}
 
 /* ---------- sync ---------- */
 function topic(kind){ return 'muselab/' + roomCode + '/' + kind; }
 function publishSnapshot(){
-  if(!client || !state) return;
-  lastSnapAt = Date.now();
-  const payload = JSON.stringify({ clientId: myClientId, updatedAt: lastSnapAt, state });
-  client.publish(topic('state'), payload, { retain:true, qos:1 });
-  client.publish(topic('event'), JSON.stringify({ clientId: myClientId, kind:'state', updatedAt: lastSnapAt }), { qos:0 });
+  if(!client || !state || !client.connected) return;
+  // Snapshot always carries the MERGED state; receivers merge it, never replace.
+  client.publish(topic('state'), JSON.stringify({ clientId: myClientId, updatedAt: Date.now(), state }), { retain:true, qos:1 });
 }
+function myMember(){ return { memberId: me.memberId, human: me.human, muse: me.muse, joinedAt: (state && state.members[me.memberId] && state.members[me.memberId].joinedAt) || Date.now() }; }
 function publishPresence(){
-  if(!client || !me) return;
+  // Heartbeat publishes ONLY this small presence event — never full state.
+  if(!client || !me || !client.connected) return;
+  presence[me.memberId] = Date.now();
   client.publish(topic('presence'), JSON.stringify({ memberId: me.memberId, human: me.human, muse: me.muse, clientId: myClientId, ts: Date.now() }), { qos:0 });
+}
+function publishJoin(){
+  // A join is an explicit event AND part of the next state snapshot.
+  if(!client || !me || !client.connected) return;
+  client.publish(topic('event'), JSON.stringify({ clientId: myClientId, kind:'join', member: myMember(), ts: Date.now() }), { qos:1 });
 }
 function connect(code){
   roomCode = code;
+  setConn('warn', 'Đang kết nối…');
   client = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', { reconnectPeriod:3000, clientId:'muselab-'+myClientId });
   client.on('connect', () => {
-    $('connDot').className = 'dot on'; $('connTxt').textContent = 'Đã kết nối — phòng đang đồng bộ trực tiếp';
+    setConn('on', 'Đã kết nối kênh trực tiếp');
     client.subscribe([topic('state'), topic('event'), topic('presence')]);
     publishPresence();
+    publishJoin();
     if(state) publishSnapshot();
   });
-  client.on('reconnect', () => { $('connDot').className='dot'; $('connTxt').textContent='Đang kết nối lại…'; });
-  client.on('offline',   () => { $('connDot').className='dot'; $('connTxt').textContent='Mất kết nối broker'; });
+  client.on('reconnect', () => setConn('err', 'Mất kết nối — đang thử lại'));
+  client.on('offline',   () => setConn('err', 'Mất kết nối — đang thử lại'));
+  client.on('close',     () => setConn('err', 'Mất kết nối — đang thử lại'));
+  client.on('error',     () => setConn('err', 'Không kết nối được kênh trực tiếp — kiểm tra mạng'));
   client.on('message', (t, buf) => {
     let m; try{ m = JSON.parse(buf.toString()); }catch(e){ return; }
     if(t === topic('presence')){
-      presence[m.memberId] = m.ts;
+      if(!m.memberId) return;
+      presence[m.memberId] = Date.now(); // local receipt time — immune to clock skew
       if(state && !state.members[m.memberId]){
-        state.members[m.memberId] = { memberId:m.memberId, human:m.human, muse:m.muse, joinedAt:m.ts };
-        renderAll();
-      } else if(state && state.members[m.memberId]){ renderMembers(); }
+        mergeMemberInto(state, { memberId:m.memberId, human:m.human, muse:m.muse, joinedAt:m.ts || Date.now() });
+      }
+      renderMembers();
       return;
     }
-    if(t === topic('state')){
+    if(t === topic('event')){
       if(m.clientId === myClientId) return;
-      if(m.updatedAt && m.updatedAt > lastSnapAt){
-        lastSnapAt = m.updatedAt;
-        const mine = state && state.members[me.memberId];
-        state = m.state;
-        if(mine && !state.members[me.memberId]) state.members[me.memberId] = mine;
+      if(m.kind === 'join' && m.member && state){
+        mergeMemberInto(state, m.member);
+        presence[m.member.memberId] = Date.now();
         renderAll();
       }
       return;
     }
-    // event = nudge: if someone announced newer state but retained copy lags, nothing extra needed for v1
+    if(t === topic('state')){
+      if(m.clientId === myClientId || !m.state) return;
+      state = mergeStates(state, m.state); // MERGE — never replace, regardless of snapshot age
+      if(me && !state.members[me.memberId]) mergeMemberInto(state, myMember());
+      renderAll();
+      return;
+    }
   });
   setInterval(publishPresence, 5000);
   setInterval(renderMembers, 8000);
@@ -213,18 +297,20 @@ function enterRoom(code, human, muse, roomName, isNew){
   if(saved){ try{ const s = JSON.parse(saved); if(s.human===human) me.memberId = s.memberId; }catch(e){} }
   localStorage.setItem('muselab-id-' + code, JSON.stringify({ memberId: me.memberId, human }));
   state = emptyState(roomName);
-  state.members[me.memberId] = { memberId: me.memberId, human, muse, joinedAt: Date.now() };
-  lastSnapAt = 0;
+  mergeMemberInto(state, { memberId: me.memberId, human, muse, joinedAt: Date.now() });
   $('landing').classList.add('hidden'); $('room').classList.remove('hidden');
   $('roomCodeTxt').textContent = code;
   const link = location.origin + location.pathname + '?room=' + code;
   $('roomLinkTxt').textContent = link;
   $('myHumanTxt').textContent = human; $('myMuseTxt').textContent = muse;
+  setConn('warn', 'Đang kết nối…');
   connect(code);
-  setTimeout(() => { // if no retained snapshot arrived, our fresh state stands (new room or empty broker)
-    if(state && state.messages.length===0 && Object.keys(state.members).length<=1 && isNew) publishSnapshot();
-    if(state) { state.members[me.memberId] = { memberId: me.memberId, human, muse, joinedAt: state.members[me.memberId]?.joinedAt || Date.now() }; publishSnapshot(); renderAll(); }
-  }, 1800);
+  setTimeout(() => {
+    // Publish our (by now merged) state so this join lands in the retained snapshot.
+    // Receivers MERGE it, so publishing can no longer erase anyone — even if the
+    // retained snapshot had not reached us yet.
+    if(state){ mergeMemberInto(state, myMember()); publishSnapshot(); renderAll(); }
+  }, 2500);
   renderAll();
 }
 function genCode(){ const s='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c=''; for(let i=0;i<6;i++) c+=s[Math.floor(Math.random()*s.length)]; return 'LAB-'+c; }
@@ -242,16 +328,16 @@ $('btnJoin').onclick = () => {
 $('btnLeave').onclick = () => location.href = location.pathname;
 
 /* ---------- rendering ---------- */
-function memberByMuse(museName){ return Object.values(state.members).find(m => m.muse === museName); }
 function renderAll(){ if(!state) return; $('roomTitle').textContent = '🏠 ' + state.roomName + ' — ' + roomCode; renderMembers(); renderChat(); renderTasks(); fillAssignSelects(); }
 function renderMembers(){
-  if(!state) return;
+  if(!state || !me) return;
   const now = Date.now();
-  const list = Object.values(state.members);
-  $('onlineCount').textContent = list.filter(m => (presence[m.memberId]||0) > now-15000 || m.memberId===me.memberId).length;
+  const list = Object.values(state.members).sort((a,b) => (a.joinedAt||0)-(b.joinedAt||0));
+  const isOn = m => m.memberId===me.memberId || (presence[m.memberId]||0) > now - ONLINE_WINDOW;
+  $('onlineCount').textContent = list.filter(isOn).length;
   $('memberList').innerHTML = list.map(m => {
-    const on = (presence[m.memberId]||0) > now-15000 || m.memberId===me.memberId;
-    return `<div class="member"><span class="dot ${on?'on':''}"></span><span>👤 <b>${esc(m.human)}</b> &nbsp;🤖 ${esc(m.muse)}${m.memberId===me.memberId?' <span class="chip">bạn</span>':''}</span></div>`;
+    const on = isOn(m);
+    return `<div class="member"><span class="dot ${on?'on':''}"></span><span>👤 <b>${esc(m.human)}</b> &nbsp;🤖 ${esc(m.muse)}${m.memberId===me.memberId?' <span class="chip">bạn</span>':''}${on?'':' <span class="off">· đã vào phòng, đang ngoại tuyến</span>'}</span></div>`;
   }).join('') || '<p class="sub">Chưa có ai.</p>';
 }
 function renderChat(){
@@ -295,15 +381,15 @@ function renderTasks(){
     </div>`;
   }).join('') || '<p class="sub">Chưa có việc nào. Người điều phối tạo việc ở form trên.</p>';
 }
-window.setStatus = (id, st) => { const t = state.tasks.find(x=>x.id===id); if(!t) return; t.status = st; pushMsgSystem(t, st); publishSnapshot(); renderAll(); };
-window.postReport = (id) => { const v = $('rep-'+id).value.trim(); if(!v) return; const t = state.tasks.find(x=>x.id===id); t.report = v; t.status = 3;
-  state.messages.push({ who: t.assignee, asMuse:true, text:'📄 Đã báo cáo việc “'+t.title+'”: '+v, at: nowT() }); publishSnapshot(); renderAll(); };
+window.setStatus = (id, st) => { const t = state.tasks.find(x=>x.id===id); if(!t) return; t.status = st; t.updatedAt = Date.now(); pushMsgSystem(t, st); publishSnapshot(); renderAll(); };
+window.postReport = (id) => { const v = $('rep-'+id).value.trim(); if(!v) return; const t = state.tasks.find(x=>x.id===id); t.report = v; t.status = 3; t.updatedAt = Date.now();
+  state.messages.push(newMsg(t.assignee, true, '📄 Đã báo cáo việc “'+t.title+'”: '+v)); publishSnapshot(); renderAll(); };
 window.postDisc = (id) => { const v = $('disc-'+id).value.trim(); if(!v) return; const t = state.tasks.find(x=>x.id===id);
-  (t.discussion = t.discussion||[]).push({ who: me.muse, text: v, at: nowT() }); publishSnapshot(); renderAll(); };
+  (t.discussion = t.discussion||[]).push({ id: uid('d'), who: me.muse, text: v, at: nowT(), ts: Date.now() }); t.updatedAt = Date.now(); publishSnapshot(); renderAll(); };
 function pushMsgSystem(t, st){
-  if(st===1) state.messages.push({ who:t.assignee, asMuse:true, text:'✋ Đã nhận việc “'+t.title+'”', at: nowT() });
-  if(st===4) state.messages.push({ who:me.human, asMuse:false, text:'✅ Đã duyệt việc “'+t.title+'”', at: nowT() });
-  if(st===5) state.messages.push({ who:me.human, asMuse:false, text:'↩️ Việc “'+t.title+'” cần bổ sung', at: nowT() });
+  if(st===1) state.messages.push(newMsg(t.assignee, true, '✋ Đã nhận việc “'+t.title+'”'));
+  if(st===4) state.messages.push(newMsg(me.human, false, '✅ Đã duyệt việc “'+t.title+'”'));
+  if(st===5) state.messages.push(newMsg(me.human, false, '↩️ Việc “'+t.title+'” cần bổ sung'));
 }
 
 /* ---------- actions ---------- */
@@ -311,16 +397,17 @@ $('btnChat').onclick = sendChat;
 $('chatInput').addEventListener('keydown', e => { if(e.key==='Enter') sendChat(); });
 function sendChat(){
   const v = $('chatInput').value.trim(); if(!v) return;
-  state.messages.push({ who: me.human, asMuse:false, text: v, at: nowT() });
+  state.messages.push(newMsg(me.human, false, v));
   $('chatInput').value=''; publishSnapshot(); renderAll();
 }
 $('btnTask').onclick = () => {
   const title = $('tTitle').value.trim(); if(!title) return alert('Nhập tiêu đề việc.');
   const collabs = [...$('tCollab').selectedOptions].map(o=>o.value).filter(x=>x!==$('tAssignee').value);
-  state.tasks.unshift({ id: uid('t'), title, desc: $('tDesc').value.trim(), assignee: $('tAssignee').value,
-    collabs, createdBy: me.human, status: 0, report:'', discussion: [] });
+  const task = { id: uid('t'), title, desc: $('tDesc').value.trim(), assignee: $('tAssignee').value,
+    collabs, createdBy: me.human, status: 0, report:'', discussion: [], createdTs: Date.now(), updatedAt: Date.now() };
+  state.tasks.unshift(task);
   $('tTitle').value=''; $('tDesc').value='';
-  state.messages.push({ who: me.human, asMuse:false, text:'📋 Đã giao việc mới “'+title+'” cho '+state.tasks[0].assignee, at: nowT() });
+  state.messages.push(newMsg(me.human, false, '📋 Đã giao việc mới “'+title+'” cho '+task.assignee));
   publishSnapshot(); renderAll();
 };
 $('btnCopyLink').onclick = () => navigator.clipboard.writeText($('roomLinkTxt').textContent).then(()=>alert('Đã chép link mời.'));
