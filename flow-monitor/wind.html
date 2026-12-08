@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Giám sát gió XFC2-2L — BAS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef3f9; --card:#ffffff; --line:#dde7f2;
+    --c1:#0891b2; --c2:#2563eb; --c3:#7c3aed;
+    --text:#0f2438; --muted:#64809a;
+    --ok:#059669; --warn:#d97706; --bad:#dc2626;
+    --shadow:0 10px 30px rgba(31,78,121,.10),0 2px 6px rgba(31,78,121,.06);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:
+      radial-gradient(900px 420px at 90% -10%,rgba(34,211,238,.20),transparent 60%),
+      radial-gradient(800px 420px at -10% 0%,rgba(77,163,255,.16),transparent 60%),
+      var(--bg);
+    color:var(--text);font-family:"Be Vietnam Pro",system-ui,sans-serif;min-height:100vh}
+  .mono{font-family:"JetBrains Mono",monospace}
+  svg.ic{width:19px;height:19px;flex:0 0 auto}
+
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:24px 30px 16px;max-width:1280px;margin:0 auto}
+  .logo{width:54px;height:54px;border-radius:15px;flex:0 0 auto;
+    background:linear-gradient(135deg,#38bdf8,#2563eb);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:16px;color:#fff;box-shadow:0 8px 22px rgba(37,99,235,.35)}
+  h1{font-size:23px;font-weight:800;letter-spacing:.2px}
+  h1 .grad{background:linear-gradient(90deg,#0284c7,#06b6d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:13px;margin-top:3px}
+  .head-right{margin-left:auto;text-align:right}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;
+    background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);
+    font-size:13px;font-weight:600}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--warn)}
+  .dot.on{background:var(--ok);box-shadow:0 0 0 4px rgba(5,150,105,.18);animation:pulse 2s infinite}
+  .dot.off{background:var(--bad);box-shadow:0 0 0 4px rgba(220,38,38,.15)}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+  .updated{color:var(--muted);font-size:12px;margin-top:7px}
+
+  nav{display:flex;gap:10px;flex-wrap:wrap;padding:0 30px;max-width:1280px;margin:0 auto 6px}
+  nav a{text-decoration:none;padding:8px 18px;border-radius:999px;font-size:13.5px;font-weight:700;
+    color:var(--muted);background:var(--card);border:1px solid var(--line)}
+  nav a.active{color:#fff;background:linear-gradient(90deg,#0284c7,#06b6d4);border-color:transparent;
+    box-shadow:0 6px 16px rgba(2,132,199,.30)}
+
+  main{padding:4px 30px 40px;max-width:1280px;margin:0 auto}
+  .cardbox{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+  .box-title{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:700;
+    letter-spacing:1.4px;color:var(--muted);text-transform:uppercase}
+  .box-title svg.ic{color:#0284c7}
+
+  .top{display:grid;grid-template-columns:380px 1fr;gap:18px;margin-top:14px}
+  @media (max-width:900px){.top{grid-template-columns:1fr}}
+  .compass-card{padding:22px;display:flex;flex-direction:column;align-items:center;gap:14px;transition:opacity .4s}
+  .compass-card.stale{opacity:.55}
+  .compass{width:290px;height:290px;flex:0 0 auto}
+  .compass text{font-family:"Be Vietnam Pro",sans-serif;font-weight:800;fill:#33536e}
+  .angle-num{font-size:15px;font-weight:700;color:var(--muted)}
+  .angle-num b{color:var(--text);font-family:"JetBrains Mono",monospace;font-size:19px}
+
+  .big-cards{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:700px){.big-cards{grid-template-columns:1fr}}
+  .big-card{padding:20px 22px;position:relative;overflow:hidden;transition:opacity .4s}
+  .big-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--ac)}
+  .big-card.stale{opacity:.55}
+  .big-card .lb{font-size:12.5px;font-weight:700;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase}
+  .big-card .val{font-family:"JetBrains Mono",monospace;font-size:42px;font-weight:700;margin-top:6px}
+  .big-card .val small{font-size:19px;color:var(--muted)}
+  .big-card .desc{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .big-card .raw{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--text);
+    background:#f6fafd;border:1px solid var(--line);border-radius:8px;padding:8px 10px;
+    margin-top:10px;word-break:break-all}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}
+  .stat{padding:14px 16px}
+  .stat .lb{font-size:11.5px;font-weight:700;letter-spacing:1.1px;color:var(--muted);text-transform:uppercase}
+  .stat .val{font-family:"JetBrains Mono",monospace;font-size:20px;font-weight:700;margin-top:4px}
+  .stat .val small{font-size:12px;color:var(--muted);font-weight:500}
+
+  .chart-card{margin-top:18px;padding:20px 24px 14px}
+  .strip-row{display:flex;align-items:stretch;gap:12px;margin-top:8px}
+  .strip-lb{flex:0 0 86px;display:flex;align-items:center;font-size:13px;font-weight:700}
+  .strip{flex:1;height:104px;min-width:0}
+  footer{color:var(--muted);font-size:12px;text-align:center;padding:0 20px 28px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">AIT</div>
+  <div>
+    <h1>GIÁM SÁT <span class="grad">GIÓ XFC2-2L</span></h1>
+    <div class="sub">Cảm biến gió XFC2-2L · qua RS485 cổng J2 vào board Controller 32 (board #2) · thiết bị BAS_WIND_001</div>
+  </div>
+  <div class="head-right">
+    <div class="pill"><span class="dot" id="brokerDot"></span><span id="brokerText">Đang kết nối broker…</span></div>
+    <div class="updated" id="updated">Chưa có dữ liệu</div>
+  </div>
+</header>
+
+<nav>
+  <a href="index.html">Lưu lượng Doppler</a>
+  <a href="tilt.html">Độ nghiêng SEN0386</a>
+  <a href="wind.html" class="active">Gió XFC2-2L</a>
+</nav>
+
+<main>
+  <div class="top">
+    <div class="cardbox compass-card" id="compassCard">
+      <div class="box-title" style="align-self:flex-start">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
+        La bàn hướng gió
+      </div>
+      <svg class="compass" viewBox="0 0 300 300">
+        <circle cx="150" cy="150" r="142" fill="#f6fafd" stroke="#33536e" stroke-width="6"/>
+        <circle cx="150" cy="150" r="118" fill="none" stroke="#c9dcee" stroke-width="1.5"/>
+        <circle cx="150" cy="150" r="86" fill="none" stroke="#e6eef7" stroke-width="1.5"/>
+        <g stroke="#9db8cf" stroke-width="2">
+          <line x1="150" y1="12" x2="150" y2="26"/><line x1="150" y1="274" x2="150" y2="288"/>
+          <line x1="12" y1="150" x2="26" y2="150"/><line x1="274" y1="150" x2="288" y2="150"/>
+        </g>
+        <g stroke="#c9dcee" stroke-width="1.5">
+          <line x1="150" y1="32" x2="150" y2="42"/><line x1="150" y1="258" x2="150" y2="268"/>
+          <line x1="32" y1="150" x2="42" y2="150"/><line x1="258" y1="150" x2="268" y2="150"/>
+          <line x1="55" y1="55" x2="62" y2="62"/><line x1="238" y1="238" x2="245" y2="245"/>
+          <line x1="245" y1="55" x2="238" y2="62"/><line x1="62" y1="238" x2="55" y2="245"/>
+        </g>
+        <text x="150" y="52" text-anchor="middle" font-size="22">N</text>
+        <text x="150" y="262" text-anchor="middle" font-size="22">S</text>
+        <text x="262" y="158" text-anchor="middle" font-size="22">E</text>
+        <text x="38" y="158" text-anchor="middle" font-size="22">W</text>
+        <text x="228" y="80" text-anchor="middle" font-size="13" opacity=".65">NE</text>
+        <text x="72" y="80" text-anchor="middle" font-size="13" opacity=".65">NW</text>
+        <text x="228" y="232" text-anchor="middle" font-size="13" opacity=".65">SE</text>
+        <text x="72" y="232" text-anchor="middle" font-size="13" opacity=".65">SW</text>
+        <g id="needle">
+          <polygon points="150,44 162,150 150,138 138,150" fill="#0284c7"/>
+          <polygon points="150,256 158,150 150,158 142,150" fill="#94a3b8"/>
+        </g>
+        <circle cx="150" cy="150" r="12" fill="#33536e" stroke="#fff" stroke-width="3"/>
+      </svg>
+      <div class="angle-num">HƯỚNG <b id="angleMini">--</b>° · <span id="dirMini">--</span></div>
+    </div>
+
+    <div>
+      <div class="big-cards">
+        <div class="cardbox big-card" style="--ac:#0891b2" id="ac0">
+          <div class="lb">Tốc độ gió</div>
+          <div class="val"><span id="speed">--</span><small> m/s</small></div>
+          <div class="desc"><span id="speedKmh">--</span> km/h · cảm biến XFC2-2L, khung $WIMWV 4800 baud</div>
+        </div>
+        <div class="cardbox big-card" style="--ac:#2563eb" id="ac1">
+          <div class="lb">Hướng gió · <span id="dirWord">--</span></div>
+          <div class="val"><span id="angle">--</span><small>°</small></div>
+          <div class="desc">Hướng tương đối (R) · câu NMEA thô:</div>
+          <div class="raw" id="rawLine">--</div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="cardbox stat"><div class="lb">Khung hợp lệ</div><div class="val"><span id="validFrames">--</span></div></div>
+        <div class="cardbox stat"><div class="lb">Byte đã nhận</div><div class="val"><span id="rxBytes">--</span></div></div>
+        <div class="cardbox stat"><div class="lb">Lỗi checksum</div><div class="val"><span id="csErr">--</span></div></div>
+        <div class="cardbox stat"><div class="lb">Lỗi định dạng</div><div class="val"><span id="fmtErr">--</span></div></div>
+        <div class="cardbox stat"><div class="lb">Tham chiếu</div><div class="val"><span id="refVal">--</span> <small>R = tương đối</small></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cardbox chart-card">
+    <div class="box-title">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 14l4-5 3.5 3L19 6"/></svg>
+      Biểu đồ tốc độ gió theo thời gian (m/s)
+    </div>
+    <div class="strip-row"><div class="strip-lb" style="color:#0891b2">Tốc độ</div><div class="strip" id="strip0"></div></div>
+  </div>
+</main>
+
+<footer>Dữ liệu truyền qua HiveMQ public broker · topic <span class="mono">bas/BAS_WIND_001/telemetry</span> · cầu nối SWD trên máy Mac đọc g_wind_status (0x200000AC) mỗi ~5 giây · XFC2-2L tự phát $WIMWV 4800 baud qua RS485 cổng J2</footer>
+
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script>
+// Payload contract (cầu nối wind_bridge.py gửi):
+// {"device":"BAS_WIND_001","ts":<unix>,"angle":350.0,"speed":0.0,"ref":"R",
+//  "valid_frames":47,"rx_bytes":1234,"checksum_errors":0,"format_errors":0,
+//  "raw":"$WIMWV,350,R,000.0,M,A"}
+const TOPIC = 'bas/BAS_WIND_001/telemetry';
+const COLORS = ['#0891b2'];
+let lastMsgAt = 0;
+let pendingPayload = null;
+
+const DIRS = ['Bắc', 'Bắc-Đông Bắc', 'Đông Bắc', 'Đông-Đông Bắc', 'Đông', 'Đông-Đông Nam',
+  'Đông Nam', 'Nam-Đông Nam', 'Nam', 'Nam-Tây Nam', 'Tây Nam', 'Tây-Tây Nam',
+  'Tây', 'Tây-Tây Bắc', 'Tây Bắc', 'Bắc-Tây Bắc'];
+const dirWord = a => DIRS[Math.round(((a % 360) + 360) % 360 / 22.5) % 16];
+
+let strip = null;
+const chartData = [[]];
+function hexA(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`;
+}
+function initCharts() {
+  if (typeof echarts === 'undefined') { setTimeout(initCharts, 300); return; }
+  if (!strip) {
+    const st = echarts.init(document.getElementById('strip0'));
+    const bound = v => Math.max(0.5, Math.max(Math.abs(v.min), Math.abs(v.max)) * 1.3);
+    st.setOption({
+      grid: { left: 46, right: 14, top: 10, bottom: 22 },
+      tooltip: { trigger: 'axis', valueFormatter: v => (v == null ? '–' : v.toFixed(1) + ' m/s') },
+      xAxis: { type: 'time',
+        axisLabel: { color: '#64809a', fontFamily: 'Be Vietnam Pro',
+          formatter: '{HH}:{mm}:{ss}' },
+        axisLine: { lineStyle: { color: '#c9dcee' } }, splitLine: { show: false } },
+      yAxis: { type: 'value', min: 0, max: v => bound(v),
+        axisLabel: { color: '#64809a', fontSize: 10.5, formatter: v => v.toFixed(1) },
+        splitLine: { lineStyle: { color: '#e6eef7' } } },
+      series: [{ name: 'Tốc độ gió', type: 'line', smooth: true,
+        symbol: 'circle', symbolSize: 5, showSymbol: false, sampling: 'lttb',
+        lineStyle: { width: 2.2, color: COLORS[0] }, itemStyle: { color: COLORS[0] },
+        areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+          colorStops: [{ offset: 0, color: hexA(COLORS[0], .25) }, { offset: 1, color: hexA(COLORS[0], .01) }] } },
+        data: chartData[0] }]
+    });
+    strip = st;
+  }
+  resizeAll();
+  if (pendingPayload) { const p = pendingPayload; pendingPayload = null; render(p); }
+}
+function resizeAll() { if (strip) strip.resize(); }
+if ('ResizeObserver' in window) {
+  const ro = new ResizeObserver(() => resizeAll());
+  document.querySelectorAll('.strip').forEach(el => ro.observe(el));
+}
+window.addEventListener('resize', resizeAll);
+window.addEventListener('load', () => setTimeout(initCharts, 60));
+setTimeout(initCharts, 1200);
+
+const fmt = (v, d) => (typeof v === 'number' && isFinite(v)) ? v.toFixed(d) : '--';
+const fmtInt = v => (typeof v === 'number' && isFinite(v)) ? String(Math.trunc(v)) : '--';
+function render(p) {
+  lastMsgAt = Date.now();
+  const now = new Date((typeof p.ts === 'number' ? p.ts * 1000 : Date.now()));
+  document.getElementById('updated').textContent =
+    'Cập nhật lần cuối: ' + now.toLocaleTimeString('vi-VN') + ' · ' + now.toLocaleDateString('vi-VN');
+  document.getElementById('compassCard').classList.remove('stale');
+  for (let i = 0; i < 2; i++) document.getElementById('ac' + i).classList.remove('stale');
+
+  if (typeof p.angle === 'number') {
+    document.getElementById('needle').setAttribute('transform', `rotate(${p.angle} 150 150)`);
+    document.getElementById('angle').textContent = fmt(p.angle, 1);
+    document.getElementById('angleMini').textContent = fmt(p.angle, 1);
+    document.getElementById('dirWord').textContent = dirWord(p.angle);
+    document.getElementById('dirMini').textContent = dirWord(p.angle);
+  }
+  if (typeof p.speed === 'number') {
+    document.getElementById('speed').textContent = fmt(p.speed, 1);
+    document.getElementById('speedKmh').textContent = fmt(p.speed * 3.6, 1);
+  }
+  document.getElementById('validFrames').textContent = fmtInt(p.valid_frames);
+  document.getElementById('rxBytes').textContent = fmtInt(p.rx_bytes);
+  document.getElementById('csErr').textContent = fmtInt(p.checksum_errors);
+  document.getElementById('fmtErr').textContent = fmtInt(p.format_errors);
+  document.getElementById('refVal').textContent = (typeof p.ref === 'string' && p.ref) ? p.ref : '--';
+  if (typeof p.raw === 'string' && p.raw) document.getElementById('rawLine').textContent = p.raw;
+
+  if (!strip) { pendingPayload = p; return; }
+  const t = (typeof p.ts === 'number' ? p.ts * 1000 : Date.now());
+  if (typeof p.speed === 'number') {
+    chartData[0].push([t, p.speed]);
+    if (chartData[0].length > 180) chartData[0].shift();
+    strip.setOption({ series: [{ data: chartData[0] }] });
+  }
+}
+
+const dot = document.getElementById('brokerDot');
+const btxt = document.getElementById('brokerText');
+const client = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', { reconnectPeriod: 3000 });
+client.on('connect', () => { dot.className = 'dot on'; btxt.textContent = 'Đã kết nối broker'; client.subscribe(TOPIC); });
+client.on('reconnect', () => { dot.className = 'dot'; btxt.textContent = 'Đang kết nối lại…'; });
+client.on('close', () => { dot.className = 'dot off'; btxt.textContent = 'Mất kết nối broker'; });
+client.on('message', (topic, msg) => { try { render(JSON.parse(msg.toString())); } catch (e) {} });
+setInterval(() => {
+  if (lastMsgAt && Date.now() - lastMsgAt > 20000) {
+    document.getElementById('updated').textContent = 'Quá 20 giây chưa có dữ liệu mới — kiểm tra board gió / cầu nối trên máy Mac';
+    document.getElementById('compassCard').classList.add('stale');
+    for (let i = 0; i < 2; i++) document.getElementById('ac' + i).classList.add('stale');
+  }
+}, 5000);
+</script>
+</body>
+</html>
