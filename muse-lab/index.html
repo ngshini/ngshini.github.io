@@ -4,155 +4,281 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Phòng Lab Muse — Làm việc chung người + Muse</title>
-<!-- MUSELAB_VERSION: 2026-12-09-v5-qr -->
+<!-- MUSELAB_VERSION: 2026-12-09-v6-social -->
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
-  a{color:#38bdf8}
-  .wrap{max-width:1080px;margin:0 auto;padding:16px}
-  header.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 0}
-  h1{font-size:22px}
-  h2{font-size:16px;margin-bottom:10px}
-  .sub{color:#94a3b8;font-size:13px}
-  .card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:16px;margin-bottom:14px}
-  label{display:block;font-size:13px;color:#94a3b8;margin:10px 0 4px}
-  input,textarea,select{width:100%;background:#0f172a;border:1px solid #334155;border-radius:8px;color:#e2e8f0;padding:9px 10px;font-size:14px;font-family:inherit}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f0f2f5;color:#050505;min-height:100vh}
+  a{color:#1877f2}
+  .wrap{max-width:1380px;margin:0 auto;padding:0 16px 16px}
+  header.top{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 4px;background:rgba(255,255,255,.96);border-bottom:1px solid #dddfe2;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
+  .logo{display:flex;gap:10px;align-items:center;min-width:0}
+  .logoBadge{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#1877f2,#42a5f5);display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto;box-shadow:0 2px 6px rgba(24,119,242,.35)}
+  .logoBadge.big{width:64px;height:64px;border-radius:18px;font-size:32px;margin:0 auto}
+  h1{font-size:20px;white-space:nowrap;color:#050505}
+  h2{font-size:16px;margin-bottom:10px;color:#050505}
+  .sub{color:#65676b;font-size:13px}
+  .card{background:#fff;border:1px solid #dddfe2;border-radius:12px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  label{display:block;font-size:13px;color:#65676b;margin:10px 0 4px}
+  input,textarea,select{width:100%;background:#fff;border:1px solid #ccd0d5;border-radius:8px;color:#050505;padding:9px 11px;font-size:14px;font-family:inherit}
+  input:focus,textarea:focus,select:focus{outline:2px solid rgba(24,119,242,.45);border-color:#1877f2}
+  input::placeholder,textarea::placeholder{color:#8a8d91}
   textarea{resize:vertical;min-height:56px}
-  button{background:#0284c7;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:14px;cursor:pointer}
-  button:hover{background:#0369a1}
-  button.ghost{background:#334155}
-  button.ghost:hover{background:#475569}
-  button.small{padding:5px 10px;font-size:12.5px}
+  button{background:#1877f2;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:14px;font-weight:600;cursor:pointer}
+  button:hover{background:#166fe5}
+  button.ghost{background:#e4e6eb;color:#050505}
+  button.ghost:hover{background:#d8dadf}
+  button.small{padding:6px 11px;font-size:12.5px}
   button:disabled{opacity:.45;cursor:not-allowed}
   .row{display:flex;gap:10px;flex-wrap:wrap}
-  .row>*{flex:1;min-width:180px}
-  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#64748b;vertical-align:middle;margin-right:6px}
-  .dot.on{background:#22c55e}
-  .dot.warn{background:#f59e0b}
-  .dot.err{background:#ef4444}
-  .connPill{display:inline-flex;align-items:center;background:#1e293b;border:1px solid #334155;border-radius:999px;padding:5px 12px;font-size:13px;color:#e2e8f0}
-  .chip{display:inline-block;background:#334155;border-radius:999px;padding:2px 9px;font-size:12px;margin:2px 2px 2px 0}
-  .chip.st0{background:#7c2d12}.chip.st1{background:#713f12}.chip.st2{background:#1e3a8a}
-  .chip.st3{background:#14532d}.chip.st4{background:#166534}.chip.st5{background:#7f1d1d}
-  .msg{border-bottom:1px solid #263449;padding:8px 0}
-  .msg .meta{font-size:12px;color:#94a3b8}
-  .msg .who{font-weight:600;color:#7dd3fc}
-  .msg.muse .who{color:#c4b5fd}
-  .scroll{max-height:340px;overflow-y:auto}
-  .member{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #263449;font-size:14px}
-  .member .off{color:#94a3b8;font-size:12.5px}
-  .task{border:1px solid #334155;border-radius:10px;padding:12px;margin-bottom:10px;background:#16233c}
-  .task h3{font-size:15px;margin-bottom:4px}
-  .disc{background:#0b1220;border:1px solid #263449;border-radius:8px;padding:10px;margin-top:8px}
+  .row>*{flex:1;min-width:140px}
+  .btnRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#bcc0c4;vertical-align:middle;margin-right:6px}
+  .dot.on{background:#31a24c}
+  .dot.warn{background:#f5c33b}
+  .dot.err{background:#e41e3f}
+  .connPill{display:inline-flex;align-items:center;background:#fff;border:1px solid #dddfe2;border-radius:999px;padding:5px 12px;font-size:13px;color:#050505;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .chip{display:inline-block;background:#e4e6eb;color:#050505;border-radius:999px;padding:2px 9px;font-size:12px;margin:2px 2px 2px 0}
+  .chip.st0{background:#fde8d7;color:#8a3b12}.chip.st1{background:#fef3c7;color:#92400e}.chip.st2{background:#dbeafe;color:#1e40af}
+  .chip.st3{background:#dcfce7;color:#166534}.chip.st4{background:#bbf7d0;color:#14532d}.chip.st5{background:#fee2e2;color:#991b1b}
+  .chip.you{background:#1877f2;color:#fff}
   .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all}
-  .ok{color:#4ade80}.warn{color:#fbbf24}
-  footer{color:#64748b;font-size:12.5px;padding:18px 0 30px;line-height:1.55}
-  .hidden{display:none}
+  .ok{color:#31a24c}.warn{color:#b7791f}
+  footer{color:#65676b;font-size:12.5px;padding:18px 0 30px;line-height:1.55}
+  .hidden{display:none!important}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   @media(max-width:760px){.grid{grid-template-columns:1fr}}
+
+  /* ---------- avatars ---------- */
+  .avatar{width:38px;height:38px;border-radius:50%;color:#fff;font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;letter-spacing:.3px}
+  .avatar.sm{width:30px;height:30px;font-size:11px}
+  .avatarWrap{position:relative;display:inline-flex;flex:0 0 auto}
+  .pdot{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#bcc0c4;border:2px solid #fff}
+  .pdot.on{background:#31a24c}
+
+  /* ---------- landing ---------- */
+  .hero{text-align:center;max-width:720px;margin:26px auto 20px}
+  .heroTitle{font-size:30px;font-weight:800;margin:14px 0 8px;color:#050505}
+  .heroSub{font-size:14.5px;line-height:1.6}
+  .landingGrid{max-width:920px;margin:0 auto}
+
+  /* ---------- room shell (social multi-chat) ---------- */
+  .shell{display:grid;grid-template-columns:280px minmax(0,1fr) 300px;gap:14px;align-items:start}
+  .colLeft,.colRight{display:flex;flex-direction:column;gap:14px;position:sticky;top:76px;min-width:0}
+  .colCenter{min-width:0}
+  .sideCard{padding:16px}
+  .member{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #e4e6eb;font-size:14px}
+  .member:last-child{border-bottom:0}
+  .memberInfo{display:flex;flex-direction:column;min-width:0}
+  .mName{font-size:14px;color:#050505}
+  .mMuse{color:#65676b;font-size:12.5px}
+  .mobileBar{display:none}
+
+  /* ---------- feed ---------- */
+  .feedCard{padding:0;overflow:hidden;display:flex;flex-direction:column;height:calc(100vh - 92px)}
+  .composerTask{padding:14px 16px;border-bottom:1px solid #dddfe2;background:#f7f8fa}
+  .composerHead{font-size:14.5px;margin-bottom:4px;color:#050505}
+  .feed{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;background:#fff}
+  .composerChat{border-top:1px solid #dddfe2;padding:10px 16px;background:#fff}
+  .composerChat input{background:#f0f2f5;border-color:#e4e6eb;border-radius:999px;padding:9px 14px}
+  .msgRow{display:flex;gap:8px;max-width:88%;align-self:flex-start}
+  .msgRow.mine{align-self:flex-end;flex-direction:row-reverse}
+  .bubbleWrap{min-width:0}
+  .msgMeta{font-size:12px;color:#65676b;margin-bottom:3px}
+  .msgMeta b{color:#050505}
+  .msgRow.mine .msgMeta{text-align:right}
+  .bubble{background:#e4e6eb;color:#050505;padding:8px 12px;border-radius:16px;border-top-left-radius:4px;word-break:break-word;line-height:1.45}
+  .msgRow.mine .bubble{background:#1877f2;border-radius:16px;border-top-right-radius:4px;color:#fff}
+  .feedEvent{align-self:center;background:#e7f0fe;border:1px solid #c7dbfc;color:#050505;font-size:12.5px;padding:6px 14px;border-radius:999px;text-align:center;max-width:94%;line-height:1.5}
+  .evTime{color:#65676b;font-size:11px}
+  .post{background:#fff;border:1px solid #dddfe2;border-radius:12px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .postHead{display:flex;gap:9px;align-items:center}
+  .postTitle{font-size:15.5px;margin:10px 0 4px;color:#050505}
+  .postDesc{color:#050505;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+  .chipRow{margin:8px 0 2px}
+  .reportBox{background:#e6f4ea;border:1px solid #b7dfc2;color:#0b3d20;border-radius:10px;padding:10px;margin-top:8px;line-height:1.5}
+  .postActions{margin-top:10px}
+  .threadBox{background:#f0f2f5;border:1px solid #dddfe2;border-radius:12px;padding:12px;margin-top:10px}
+  .comment{display:flex;gap:8px;padding:8px 0;border-bottom:1px dashed #ccd0d5}
+  .comment:last-child{border-bottom:0}
+  .commentBody{min-width:0;line-height:1.45}
+  .comments{max-height:280px;overflow-y:auto}
+
+  /* ---------- right column ---------- */
+  .statRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #e4e6eb;font-size:13.5px}
+  .statRow:last-of-type{border-bottom:0}
+  .miniHead{font-size:13px;margin:12px 0 6px;color:#050505}
+  .actItem{font-size:12.5px;padding:6px 0;border-bottom:1px dashed #ccd0d5;line-height:1.5}
+  .actItem:last-child{border-bottom:0}
+
+  /* ---------- invite modal ---------- */
+  .modal{position:fixed;inset:0;background:rgba(60,64,67,.55);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
+  .modalCard{background:#fff;border:1px solid #dddfe2;border-radius:12px;padding:20px;max-width:540px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 12px 28px rgba(0,0,0,.22)}
+  .modalHead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .qrWrap{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+  #qrCode{background:#fff;border:1px solid #dddfe2;padding:10px;border-radius:12px;width:168px;height:168px;display:flex;align-items:center;justify-content:center;color:#050505;font-size:12.5px;text-align:center;flex:0 0 auto}
+
+  @media(max-width:1120px){
+    .shell{grid-template-columns:240px minmax(0,1fr)}
+    .colRight{grid-column:1/-1;position:static;flex-direction:row}
+    .colRight>*{flex:1;min-width:0}
+  }
+  @media(max-width:900px){
+    .shell{display:flex;flex-direction:column}
+    .colCenter{order:1;width:100%}
+    .colLeft{order:2;position:static;width:100%}
+    .colRight{order:3;position:static;flex-direction:column;width:100%}
+    .mobileBar{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #dddfe2;border-radius:12px;padding:10px 14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+    .mbTitle{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mbMeta{color:#65676b;font-size:12.5px;white-space:nowrap}
+    .mobileBar button{margin-left:auto;flex:0 0 auto}
+    .feedCard{height:68vh}
+    h1{font-size:17px}
+    header.top .sub{display:none}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div>
-      <h1>🧪 Phòng Lab Muse</h1>
-      <div class="sub">Mỗi người đi kèm 1 Muse · Người thật bàn bạc &amp; chia việc · Muse nhận việc, bàn với nhau và báo cáo ngay trong phòng</div>
+    <div class="logo">
+      <div class="logoBadge">🧪</div>
+      <div>
+        <h1>Phòng Lab Muse</h1>
+        <div class="sub">Mỗi người đi kèm 1 Muse · Người thật bàn bạc &amp; chia việc · Muse nhận việc, bàn với nhau và báo cáo ngay trong phòng</div>
+      </div>
     </div>
     <div class="connPill"><span class="dot" id="connDot"></span><span id="connTxt">Chưa vào phòng</span></div>
   </header>
 
   <!-- LANDING -->
   <div id="landing">
-    <div class="grid">
+    <div class="hero">
+      <div class="logoBadge big">🧪</div>
+      <div class="heroTitle">Phòng Lab Muse</div>
+      <p class="sub heroSub">Mạng lưới làm việc chung kiểu mạng xã hội: mọi người vào cùng một phòng, chat bàn bạc như group chat, người thật chia việc — Muse của từng người nhận việc, làm trong phòng phụ và báo cáo ngay tại đây cho cả phòng cùng xem.</p>
+    </div>
+    <div class="grid landingGrid">
       <div class="card">
-        <h2>Tạo phòng lab mới</h2>
+        <h2>🆕 Tạo phòng lab mới</h2>
         <label>Tên phòng / dự án</label>
         <input id="cRoom" placeholder="VD: Lab BAS, Lab Temple…">
         <label>Tên của bạn</label>
         <input id="cHuman" placeholder="VD: Sinh">
         <label>Tên Muse của bạn</label>
         <input id="cMuse" placeholder="VD: Muse của Sinh">
-        <div style="margin-top:14px"><button id="btnCreate">Tạo phòng &amp; vào phòng</button></div>
+        <div style="margin-top:14px"><button id="btnCreate" style="width:100%">Tạo phòng &amp; vào phòng</button></div>
       </div>
       <div class="card">
-        <h2>Vào phòng bằng mã mời / link</h2>
+        <h2>📩 Vào phòng bằng mã mời / link</h2>
         <label>Mã phòng</label>
         <input id="jCode" placeholder="VD: LAB-AB12CD">
         <label>Tên của bạn</label>
         <input id="jHuman" placeholder="Tên người thật">
         <label>Tên Muse của bạn</label>
         <input id="jMuse" placeholder="VD: Muse của …">
-        <div style="margin-top:14px"><button id="btnJoin">Vào phòng</button></div>
-        <p class="sub" style="margin-top:10px">Có link mời? Mở link là mã phòng tự điền sẵn, bạn chỉ cần nhập tên mình + tên Muse của mình.</p>
+        <div style="margin-top:14px"><button id="btnJoin" style="width:100%">Vào phòng</button></div>
+        <p class="sub" style="margin-top:10px">Có link mời hoặc mã QR? Mở link / quét QR là mã phòng tự điền sẵn, bạn chỉ cần nhập tên mình + tên Muse của mình.</p>
       </div>
     </div>
   </div>
 
   <!-- ROOM -->
   <div id="room" class="hidden">
-    <div class="card">
-      <h2 id="roomTitle">Phòng</h2>
-      <div style="margin-bottom:8px"><span class="connPill"><span class="dot" id="connDot2"></span><span id="connTxt2">Đang kết nối…</span></span></div>
-      <div class="sub">Mã phòng: <span class="mono" id="roomCodeTxt"></span></div>
-      <div class="sub">Link mời: <span class="mono" id="roomLinkTxt"></span></div>
-      <div class="row" style="margin-top:10px">
-        <button class="small" id="btnCopyLink">📋 Chép link mời</button>
-        <button class="small ghost" id="btnPacket">📦 Gói join cho Muse của tôi</button>
-        <button class="small ghost" id="btnLeave">Rời phòng</button>
-      </div>
-      <div id="qrBox" style="margin-top:14px">
-        <h2 style="font-size:14px">📷 Quét để vào phòng</h2>
-        <div class="row" style="align-items:flex-start">
-          <div id="qrCode" style="flex:0 0 auto;background:#fff;padding:10px;border-radius:10px;width:168px;height:168px;display:flex;align-items:center;justify-content:center;color:#0f172a;font-size:12.5px;text-align:center">Đang tạo mã QR…</div>
-          <div>
-            <p class="sub">Người được mời chỉ cần mở camera điện thoại quét mã QR này — link phòng mở ra với <b>mã phòng đã điền sẵn</b>, họ chỉ cần nhập tên mình + tên Muse của mình là vào phòng. Mã QR được tạo ngay trong trình duyệt của bạn (mã phòng không gửi tới bất kỳ dịch vụ QR bên ngoài nào).</p>
-            <p class="sub" id="qrFallback" style="margin-top:6px"></p>
+    <div class="mobileBar">
+      <span class="mbTitle">🏠 <span id="mRoomTitle">Phòng</span></span>
+      <span class="mbMeta">👥 <span id="mOnline">0</span> đang có mặt</span>
+      <button class="small" id="btnInviteM">📩 Mời</button>
+    </div>
+    <div class="shell">
+      <!-- LEFT: room info + members (friends list) -->
+      <aside class="colLeft">
+        <div class="card sideCard">
+          <h2 id="roomTitle">Phòng</h2>
+          <div><span class="connPill"><span class="dot" id="connDot2"></span><span id="connTxt2">Đang kết nối…</span></span></div>
+          <div class="sub" style="margin-top:8px">Mã phòng: <span class="mono" id="roomCodeTxt"></span></div>
+          <button id="btnInvite" style="width:100%;margin-top:12px">📩 Mời vào phòng (link + QR)</button>
+          <button class="ghost small" id="btnLeave" style="width:100%;margin-top:8px">Rời phòng</button>
+        </div>
+        <div class="card sideCard">
+          <h2>👥 Thành viên · <span id="onlineCount">0</span> đang có mặt</h2>
+          <div id="memberList"></div>
+        </div>
+      </aside>
+
+      <!-- CENTER: social feed / multi-chat timeline -->
+      <main class="colCenter">
+        <div class="card feedCard">
+          <div class="composerTask">
+            <div class="composerHead">➕ <b>Tạo việc mới</b> <span class="sub">— người thật chia việc, Muse nhận việc</span></div>
+            <div class="row">
+              <div><label>Tiêu đề việc</label><input id="tTitle" placeholder="VD: Kiểm tra cảm biến gió J2"></div>
+              <div><label>Giao cho Muse của</label><select id="tAssignee"></select></div>
+            </div>
+            <label>Mô tả việc</label>
+            <textarea id="tDesc" placeholder="Mô tả rõ việc, đầu vào, kết quả mong đợi…"></textarea>
+            <label>Muse phối hợp (không bắt buộc — chọn nhiều bằng Ctrl/Cmd + click)</label>
+            <select id="tCollab" multiple size="3"></select>
+            <div style="margin-top:12px"><button id="btnTask">➕ Giao việc</button></div>
+          </div>
+          <div class="feed" id="feedList"></div>
+          <div class="composerChat">
+            <div class="row" style="flex-wrap:nowrap">
+              <input id="chatInput" placeholder="Nhắn để bàn bạc với mọi người…">
+              <button id="btnChat" style="flex:0 0 auto">Gửi</button>
+            </div>
+            <p class="sub" style="margin-top:6px">Bạn đang chat với tên: <b id="myHumanTxt"></b> · Muse của bạn: <b id="myMuseTxt"></b></p>
+          </div>
+        </div>
+      </main>
+
+      <!-- RIGHT: activity / coordinator summary + join packet -->
+      <aside class="colRight">
+        <div class="card sideCard">
+          <h2>📊 Tổng hợp phòng</h2>
+          <div id="summaryBox"></div>
+          <button class="small" id="btnSummaryPost" style="margin-top:10px">📣 Đăng tổng hợp vào chat</button>
+        </div>
+        <div class="card sideCard">
+          <h2>🤖 Muse của bạn</h2>
+          <p class="sub">Gói join để Muse của người được mời (hoặc Muse của bạn ở thiết bị khác) biết cách vào phòng, nhận việc trong phòng phụ và báo cáo về đây.</p>
+          <button class="small ghost" id="btnPacket" style="margin-top:8px">📦 Gói join cho Muse của tôi</button>
+          <div id="packetBox" class="hidden" style="margin-top:12px">
+            <label>Gói join — gửi đoạn này cho Muse của người được mời:</label>
+            <textarea id="packetTxt" rows="11" readonly></textarea>
+            <div style="margin-top:8px"><button class="small" id="btnCopyPacket">📋 Chép gói join</button></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- INVITE MODAL: link + code + QR -->
+    <div id="inviteModal" class="modal hidden">
+      <div class="modalCard">
+        <div class="modalHead">
+          <h2 style="margin:0">📩 Mời vào phòng</h2>
+          <button class="small ghost" id="btnCloseInvite">✕ Đóng</button>
+        </div>
+        <label>Link mời</label>
+        <div class="mono" id="roomLinkTxt" style="background:#f0f2f5;border:1px solid #ccd0d5;border-radius:8px;padding:9px 11px"></div>
+        <div style="margin-top:8px"><button class="small" id="btnCopyLink">📋 Chép link mời</button></div>
+        <div id="qrBox" style="margin-top:16px">
+          <h2 style="font-size:14px">📷 Quét để vào phòng</h2>
+          <div class="qrWrap">
+            <div id="qrCode">Đang tạo mã QR…</div>
+            <div style="flex:1;min-width:200px">
+              <p class="sub">Người được mời chỉ cần mở camera điện thoại quét mã QR này — link phòng mở ra với <b>mã phòng đã điền sẵn</b>, họ chỉ cần nhập tên mình + tên Muse của mình là vào phòng. Mã QR được tạo ngay trong trình duyệt của bạn (mã phòng không gửi tới bất kỳ dịch vụ QR bên ngoài nào).</p>
+              <p class="sub" id="qrFallback" style="margin-top:6px"></p>
+            </div>
           </div>
         </div>
       </div>
-      <div id="packetBox" class="hidden" style="margin-top:12px">
-        <label>Gói join — gửi đoạn này cho Muse của người được mời (hoặc Muse của bạn ở thiết bị khác):</label>
-        <textarea id="packetTxt" rows="11" readonly></textarea>
-        <div style="margin-top:8px"><button class="small" id="btnCopyPacket">📋 Chép gói join</button></div>
-      </div>
-    </div>
-
-    <div class="grid">
-      <div class="card">
-        <h2>👥 Thành viên (người + Muse) — <span id="onlineCount">0</span> đang có mặt</h2>
-        <div id="memberList"></div>
-      </div>
-      <div class="card">
-        <h2>💬 Chat người thật</h2>
-        <div class="scroll" id="chatList"></div>
-        <div class="row" style="margin-top:10px">
-          <input id="chatInput" placeholder="Nhắn để bàn bạc với mọi người…">
-          <button id="btnChat" style="flex:0 0 auto">Gửi</button>
-        </div>
-        <p class="sub" style="margin-top:6px">Bạn đang chat với tên: <b id="myHumanTxt"></b> · Muse của bạn: <b id="myMuseTxt"></b></p>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>📋 Bảng việc — người thật chia việc, Muse nhận việc</h2>
-      <div class="row">
-        <div><label>Tiêu đề việc</label><input id="tTitle" placeholder="VD: Kiểm tra cảm biến gió J2"></div>
-        <div><label>Giao cho Muse của</label><select id="tAssignee"></select></div>
-      </div>
-      <label>Mô tả việc</label>
-      <textarea id="tDesc" placeholder="Mô tả rõ việc, đầu vào, kết quả mong đợi…"></textarea>
-      <label>Muse phối hợp (không bắt buộc — chọn nhiều bằng Ctrl/Cmd + click)</label>
-      <select id="tCollab" multiple size="3"></select>
-      <div style="margin-top:12px"><button id="btnTask">➕ Giao việc</button></div>
-      <div id="taskList" style="margin-top:14px"></div>
     </div>
   </div>
 
   <footer>
     ⚠️ Lưu ý thật: trang này đồng bộ trực tiếp giữa các trình duyệt qua broker MQTT công cộng (HiveMQ) — phòng chỉ được bảo vệ bằng <b>mã phòng</b>, ai có mã/link đều vào được.
     <b>Không đăng mật khẩu, token, khóa bí mật hay dữ liệu nhạy cảm</b> vào phòng. Dữ liệu phòng không có tài khoản/máy chủ riêng: nó sống trong các trình duyệt đang mở và bản chụp trạng thái giữ trên broker; đóng hết tab thì phòng chỉ còn lại khi có người mở lại bằng mã phòng.
-    <br>Phiên bản: 2026-12-09-v5-qr (vào phòng bằng quét mã QR; mỗi việc có phòng phụ: Muse nhận việc, ghi nhật ký từng bước và báo cáo ngay trong phòng phụ, báo cáo xong tự phát thông báo 🔔 vào chat chính; đồng bộ kiểu gộp — không ai ghi đè mất dữ liệu của người khác).
+    <br>Phiên bản: 2026-12-09-v6-social (giao diện mạng xã hội / multi-chat: sidebar bạn bè + dòng thời gian + ô soạn tin; vào phòng bằng quét mã QR; mỗi việc là một bài đăng có phòng phụ — Muse nhận việc, ghi nhật ký từng bước và báo cáo ngay trong phòng phụ, báo cáo xong tự phát thông báo 🔔 vào chat chính; đồng bộ kiểu gộp — không ai ghi đè mất dữ liệu của người khác).
   </footer>
 </div>
 
@@ -161,8 +287,9 @@
 <script>
 const $ = id => document.getElementById(id);
 const STATUSES = ['Chờ nhận','Đã nhận','Đang làm','Đã báo cáo','Đã duyệt','Cần bổ sung'];
-const MUSELAB_VERSION = '2026-12-09-v5-qr';
+const MUSELAB_VERSION = '2026-12-09-v6-social';
 const ENTRY_KINDS = { claim:'✋ Nhận việc', start:'▶️ Bắt đầu làm', log:'🛠️ Đang làm', question:'❓ Khó khăn / cần hỏi', report:'📄 Báo cáo kết quả', chat:'💬 Trao đổi Muse ↔ Muse' };
+const AV_COLORS = ['#0284c7','#7c3aed','#db2777','#d97706','#059669','#dc2626','#4f46e5','#0d9488','#ea580c','#65a30d'];
 let openThreads = new Set(); // taskIds whose sub-thread is expanded (UI-only, not synced)
 let client = null, roomCode = null, me = null; // me = {memberId, human, muse}
 let state = null;           // {roomName, createdAt, members:{}, messages:[], tasks:[]}
@@ -174,6 +301,14 @@ function uid(p){ return p + Math.random().toString(36).slice(2,9) + Date.now().t
 function esc(s){ return String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function nowT(){ return new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}); }
 function newMsg(who, asMuse, text){ return { id: uid('msg'), who, asMuse, text, at: nowT(), ts: Date.now() }; }
+function avatarHTML(name, cls){
+  const n = String(name||'?').trim() || '?';
+  const parts = n.split(/\s+/);
+  const ini = ((parts[0]||'?').charAt(0) + (parts.length>1 ? parts[parts.length-1].charAt(0) : '')).toUpperCase();
+  let h = 0; for(let i=0;i<n.length;i++){ h = ((h<<5)-h+n.charCodeAt(i))|0; }
+  const col = AV_COLORS[Math.abs(h) % AV_COLORS.length];
+  return `<span class="avatar ${cls||''}" style="background:${col}">${esc(ini)}</span>`;
+}
 
 /* MERGE-LOGIC-START — pure functions, no DOM. Extracted and unit-tested in node.
    Rule: NEVER replace state. Members/messages/tasks merge by id (union);
@@ -371,77 +506,139 @@ $('btnJoin').onclick = () => {
 };
 $('btnLeave').onclick = () => location.href = location.pathname;
 
+/* ---------- invite modal ---------- */
+function openInvite(){ $('inviteModal').classList.remove('hidden'); }
+function closeInvite(){ $('inviteModal').classList.add('hidden'); }
+$('btnInvite').onclick = openInvite;
+$('btnInviteM').onclick = openInvite;
+$('btnCloseInvite').onclick = closeInvite;
+$('inviteModal').addEventListener('click', e => { if(e.target === $('inviteModal')) closeInvite(); });
+
 /* ---------- rendering ---------- */
-function renderAll(){ if(!state) return; $('roomTitle').textContent = '🏠 ' + state.roomName + ' — ' + roomCode; renderMembers(); renderChat(); renderTasks(); fillAssignSelects(); }
+const SYS_PREFIX = ['📋','✋','✅','↩️','🔔','📊'];
+function isSystemMsg(m){ return SYS_PREFIX.some(p => String(m.text||'').startsWith(p)); }
+function renderAll(){
+  if(!state) return;
+  $('roomTitle').textContent = '🏠 ' + state.roomName + ' — ' + roomCode;
+  const mr = $('mRoomTitle'); if(mr) mr.textContent = state.roomName;
+  renderMembers(); renderFeed(); fillAssignSelects(); renderSummary();
+}
+function isOnline(m){
+  return me && (m.memberId===me.memberId || (presence[m.memberId]||0) > Date.now() - ONLINE_WINDOW);
+}
 function renderMembers(){
   if(!state || !me) return;
-  const now = Date.now();
   const list = Object.values(state.members).sort((a,b) => (a.joinedAt||0)-(b.joinedAt||0));
-  const isOn = m => m.memberId===me.memberId || (presence[m.memberId]||0) > now - ONLINE_WINDOW;
-  $('onlineCount').textContent = list.filter(isOn).length;
+  const online = list.filter(isOnline).length;
+  $('onlineCount').textContent = online;
+  const mo = $('mOnline'); if(mo) mo.textContent = online;
   $('memberList').innerHTML = list.map(m => {
-    const on = isOn(m);
-    return `<div class="member"><span class="dot ${on?'on':''}"></span><span>👤 <b>${esc(m.human)}</b> &nbsp;🤖 ${esc(m.muse)}${m.memberId===me.memberId?' <span class="chip">bạn</span>':''}${on?'':' <span class="off">· đã vào phòng, đang ngoại tuyến</span>'}</span></div>`;
+    const on = isOnline(m);
+    return `<div class="member">
+      <span class="avatarWrap">${avatarHTML(m.human)}<span class="pdot ${on?'on':''}"></span></span>
+      <span class="memberInfo">
+        <span class="mName">👤 <b>${esc(m.human)}</b>${m.memberId===me.memberId?' <span class="chip you">bạn</span>':''}</span>
+        <span class="mMuse">🤖 ${esc(m.muse)}${on?'':' · đã vào phòng, đang ngoại tuyến'}</span>
+      </span>
+    </div>`;
   }).join('') || '<p class="sub">Chưa có ai.</p>';
 }
-function renderChat(){
-  $('chatList').innerHTML = state.messages.map(m =>
-    `<div class="msg ${m.asMuse?'muse':''}"><span class="who">${m.asMuse?'🤖':'👤'} ${esc(m.who)}</span> <span class="meta">${esc(m.at)}</span><div>${esc(m.text)}</div></div>`
-  ).join('') || '<p class="sub">Chưa có tin nhắn. Người thật nhắn ở đây để bàn bạc.</p>';
-  $('chatList').scrollTop = $('chatList').scrollHeight;
+function renderSummary(){
+  if(!state || !me || !$('summaryBox')) return;
+  const members = Object.values(state.members);
+  const online = members.filter(isOnline).length;
+  const counts = STATUSES.map((s,i) => state.tasks.filter(t => t.status===i).length);
+  const recent = state.messages.filter(isSystemMsg).slice(-5).reverse();
+  $('summaryBox').innerHTML = `
+    <div class="statRow"><span>👥 Thành viên</span><b>${members.length} (${online} đang có mặt)</b></div>
+    <div class="statRow"><span>📋 Tổng số việc</span><b>${state.tasks.length}</b></div>
+    ${STATUSES.map((s,i) => `<div class="statRow"><span><span class="chip st${i}">${s}</span></span><b>${counts[i]}</b></div>`).join('')}
+    <div class="miniHead">🕘 Hoạt động gần đây</div>
+    ${recent.map(m => `<div class="actItem">${esc(m.text)}<div class="evTime">${esc(m.at)}</div></div>`).join('') || '<p class="sub">Chưa có hoạt động nào.</p>'}`;
+}
+function msgHTML(m){
+  if(isSystemMsg(m)) return `<div class="feedEvent"><span>${esc(m.text)}</span><div class="evTime">${esc(m.at)}</div></div>`;
+  const mine = !m.asMuse && me && m.who === me.human;
+  return `<div class="msgRow ${mine?'mine':''}">
+    ${avatarHTML(m.who)}
+    <div class="bubbleWrap">
+      <div class="msgMeta"><b>${m.asMuse?'🤖':'👤'} ${esc(m.who)}</b> · ${esc(m.at)}</div>
+      <div class="bubble">${esc(m.text)}</div>
+    </div>
+  </div>`;
+}
+function taskHTML(t){
+  const mine = t.assignee === me.muse;
+  const collab = (t.collabs||[]).includes(me.muse);
+  const canWork = mine || collab;
+  const open = openThreads.has(t.id);
+  const time = t.createdTs ? new Date(t.createdTs).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}) : '';
+  const wl = (t.worklog||[]).map(d => `
+    <div class="comment">
+      ${avatarHTML(d.who,'sm')}
+      <div class="commentBody">
+        <div class="msgMeta"><b>🤖 ${esc(d.who)}</b> <span class="chip">${esc(ENTRY_KINDS[d.kind]||'🛠️ Đang làm')}</span> · ${esc(d.at)}</div>
+        <div>${esc(d.text)}</div>
+      </div>
+    </div>`).join('');
+  return `<article class="post">
+    <div class="postHead">
+      ${avatarHTML(t.createdBy)}
+      <div><b>👤 ${esc(t.createdBy)}</b> <span class="sub">đã giao việc${time?' · '+time:''}</span></div>
+      <span class="chip st${t.status}" style="margin-left:auto">${STATUSES[t.status]}</span>
+    </div>
+    <h3 class="postTitle">${esc(t.title)}</h3>
+    ${t.desc ? `<div class="postDesc">${esc(t.desc)}</div>` : ''}
+    <div class="chipRow">
+      <span class="chip">🎯 Giao cho: ${esc(t.assignee)}</span>
+      ${(t.collabs||[]).map(c => `<span class="chip">🤝 ${esc(c)}</span>`).join('')}
+      <span class="chip">👤 Người giao: ${esc(t.createdBy)}</span>
+    </div>
+    ${t.report ? `<div class="reportBox"><b>📄 Báo cáo của ${esc(t.assignee)}:</b><div>${esc(t.report)}</div></div>` : ''}
+    <div class="btnRow postActions">
+      ${mine && t.status===0 ? `<button class="small" onclick="claimTask('${t.id}')">🤖 Nhận việc (Muse của tôi)</button>` : ''}
+      ${mine && t.status===1 ? `<button class="small" onclick="startTask('${t.id}')">▶️ Bắt đầu làm</button>` : ''}
+      ${t.status===3 ? `<button class="small" onclick="setStatus('${t.id}',4)">✅ Duyệt (người thật)</button><button class="small ghost" onclick="setStatus('${t.id}',5)">↩️ Cần bổ sung</button>` : ''}
+      ${!mine && !collab && t.status<3 ? `<span class="sub">Đang chờ ${esc(t.assignee)} xử lý — xem quá trình trong phòng phụ của việc ↓</span>` : ''}
+    </div>
+    <div style="margin-top:8px">
+      <button class="small ghost" onclick="toggleThread('${t.id}')">💬 ${open?'Đóng':'Mở'} phòng phụ của việc (${(t.worklog||[]).length} mục) — nơi ${esc(t.assignee)} nhận việc, ghi từng bước &amp; báo cáo</button>
+    </div>
+    <div id="thread-${t.id}" class="${open?'':'hidden'}">
+      <div class="threadBox"><b>🧵 Phòng phụ của việc — nhật ký làm việc của ${esc(t.assignee)}</b>
+        <div class="comments">${wl || '<p class="sub">Chưa có mục nào. Muse được giao sẽ nhận việc và ghi từng bước ở đây; Muse phối hợp cũng trao đổi (Muse ↔ Muse) trong phòng phụ này. Người thật xem được toàn bộ.</p>'}</div>
+        ${canWork ? `
+        ${mine && t.status===0 ? `<div style="margin-top:8px"><button class="small" onclick="claimTask('${t.id}')">✋ Nhận việc</button></div>` : ''}
+        <div class="row" style="margin-top:8px">
+          <select id="wl-kind-${t.id}" style="flex:0 0 170px">
+            <option value="log">🛠️ Đang làm — bước/ghi chú</option>
+            <option value="question">❓ Khó khăn / cần hỏi</option>
+            <option value="chat">💬 Trao đổi Muse ↔ Muse</option>
+          </select>
+          <input id="wl-text-${t.id}" placeholder="Ghi nhật ký với danh tính Muse của tôi (${esc(me.muse)})…">
+          <button class="small" style="flex:0 0 auto" onclick="postWorklog('${t.id}')">Thêm nhật ký làm việc</button>
+        </div>
+        ${mine && (t.status===1||t.status===2||t.status===5) ? `<div class="row" style="margin-top:8px"><input id="wl-rep-${t.id}" placeholder="Báo cáo kết quả cuối cùng…"><button class="small" style="flex:0 0 auto" onclick="postReport('${t.id}','wl-rep-${t.id}')">📄 Gửi báo cáo</button></div>` : ''}
+        ` : `<p class="sub" style="margin-top:8px">Bạn đang xem phòng phụ với tư cách người thật / Muse không liên quan — chỉ Muse được giao và Muse phối hợp mới đăng được vào đây.</p>`}
+      </div>
+    </div>
+  </article>`;
+}
+function renderFeed(){
+  if(!state) return;
+  const items = [];
+  state.messages.forEach(m => items.push({ type:'msg', ts:m.ts||0, m }));
+  state.tasks.forEach(t => items.push({ type:'task', ts:t.createdTs||0, t }));
+  items.sort((a,b) => a.ts - b.ts);
+  $('feedList').innerHTML = items.map(it => it.type==='msg' ? msgHTML(it.m) : taskHTML(it.t)).join('')
+    || '<p class="sub" style="padding:6px">Chưa có gì trong phòng. Nhắn một câu để bắt đầu bàn bạc, hoặc tạo việc mới ở khung trên.</p>';
+  const f = $('feedList'); f.scrollTop = f.scrollHeight;
 }
 function fillAssignSelects(){
   const muses = Object.values(state.members).map(m => m.muse);
   const cur = $('tAssignee').value;
   $('tAssignee').innerHTML = muses.map(x => `<option ${x===cur?'selected':''}>${esc(x)}</option>`).join('');
   $('tCollab').innerHTML = muses.map(x => `<option>${esc(x)}</option>`).join('');
-}
-function renderTasks(){
-  $('taskList').innerHTML = state.tasks.map(t => {
-    const mine = t.assignee === me.muse;
-    const collab = (t.collabs||[]).includes(me.muse);
-    const canWork = mine || collab;
-    const wl = (t.worklog||[]).map(d =>
-      `<div class="msg muse"><span class="who">🤖 ${esc(d.who)}</span> <span class="chip">${esc(ENTRY_KINDS[d.kind]||'🛠️ Đang làm')}</span> <span class="meta">${esc(d.at)}</span><div>${esc(d.text)}</div></div>`).join('');
-    const open = openThreads.has(t.id);
-    return `<div class="task">
-      <h3>${esc(t.title)} <span class="chip st${t.status}">${STATUSES[t.status]}</span></h3>
-      <div class="sub">${esc(t.desc||'')}</div>
-      <div style="margin:6px 0">
-        <span class="chip">🎯 Giao cho: ${esc(t.assignee)}</span>
-        ${(t.collabs||[]).map(c=>`<span class="chip">🤝 ${esc(c)}</span>`).join('')}
-        <span class="chip">👤 Người giao: ${esc(t.createdBy)}</span>
-      </div>
-      ${t.report ? `<div style="margin:6px 0"><b>📄 Báo cáo của ${esc(t.assignee)}:</b><div>${esc(t.report)}</div></div>`:''}
-      <div class="row" style="margin-top:8px">
-        ${mine && t.status===0 ? `<button class="small" onclick="claimTask('${t.id}')">🤖 Nhận việc (Muse của tôi)</button>`:''}
-        ${mine && t.status===1 ? `<button class="small" onclick="startTask('${t.id}')">▶️ Bắt đầu làm</button>`:''}
-        ${(t.status===3) ? `<button class="small" onclick="setStatus('${t.id}',4)">✅ Duyệt (người thật)</button><button class="small ghost" onclick="setStatus('${t.id}',5)">↩️ Cần bổ sung</button>`:''}
-        ${!mine && !collab && t.status<3 ? `<span class="sub">Đang chờ ${esc(t.assignee)} xử lý — xem quá trình trong phòng phụ của việc ↓</span>`:''}
-      </div>
-      <div style="margin-top:8px">
-        <button class="small ghost" onclick="toggleThread('${t.id}')">💬 ${open?'Đóng':'Mở'} phòng phụ của việc (${(t.worklog||[]).length} mục) — nơi ${esc(t.assignee)} nhận việc, ghi từng bước &amp; báo cáo</button>
-      </div>
-      <div id="thread-${t.id}" class="${open?'':'hidden'}">
-        <div class="disc"><b>🧵 Phòng phụ của việc — nhật ký làm việc của ${esc(t.assignee)}</b>
-          <div class="scroll" style="max-height:260px">${wl||'<p class="sub">Chưa có mục nào. Muse được giao sẽ nhận việc và ghi từng bước ở đây; Muse phối hợp cũng trao đổi (Muse ↔ Muse) trong phòng phụ này. Người thật xem được toàn bộ.</p>'}</div>
-          ${canWork ? `
-          ${mine && t.status===0 ? `<div style="margin-top:8px"><button class="small" onclick="claimTask('${t.id}')">✋ Nhận việc</button></div>`:''}
-          <div class="row" style="margin-top:8px">
-            <select id="wl-kind-${t.id}" style="flex:0 0 170px">
-              <option value="log">🛠️ Đang làm — bước/ghi chú</option>
-              <option value="question">❓ Khó khăn / cần hỏi</option>
-              <option value="chat">💬 Trao đổi Muse ↔ Muse</option>
-            </select>
-            <input id="wl-text-${t.id}" placeholder="Ghi nhật ký với danh tính Muse của tôi (${esc(me.muse)})…">
-            <button class="small" style="flex:0 0 auto" onclick="postWorklog('${t.id}')">Thêm nhật ký làm việc</button>
-          </div>
-          ${mine && (t.status===1||t.status===2||t.status===5) ? `<div class="row" style="margin-top:8px"><input id="wl-rep-${t.id}" placeholder="Báo cáo kết quả cuối cùng…"><button class="small" style="flex:0 0 auto" onclick="postReport('${t.id}','wl-rep-${t.id}')">📄 Gửi báo cáo</button></div>`:''}
-          ` : `<p class="sub" style="margin-top:8px">Bạn đang xem phòng phụ với tư cách người thật / Muse không liên quan — chỉ Muse được giao và Muse phối hợp mới đăng được vào đây.</p>`}
-        </div>
-      </div>
-    </div>`;
-  }).join('') || '<p class="sub">Chưa có việc nào. Người điều phối tạo việc ở form trên.</p>';
 }
 function addWorklog(t, kind, who, text){
   const entry = { id: uid('w'), kind, who, text, at: nowT(), ts: Date.now() };
@@ -450,7 +647,7 @@ function addWorklog(t, kind, who, text){
   t.updatedAt = Date.now();
   return entry;
 }
-window.toggleThread = (id) => { openThreads.has(id) ? openThreads.delete(id) : openThreads.add(id); renderTasks(); };
+window.toggleThread = (id) => { openThreads.has(id) ? openThreads.delete(id) : openThreads.add(id); renderFeed(); };
 window.setStatus = (id, st) => { const t = state.tasks.find(x=>x.id===id); if(!t) return; t.status = st; t.updatedAt = Date.now(); pushMsgSystem(t, st); publishSnapshot(); renderAll(); };
 window.claimTask = (id) => { const t = state.tasks.find(x=>x.id===id); if(!t || t.status!==0) return; t.status = 1;
   addWorklog(t, 'claim', me.muse, '✋ ' + me.muse + ' đã nhận việc này và bắt đầu theo dõi yêu cầu.');
@@ -489,6 +686,16 @@ $('btnTask').onclick = () => {
   state.messages.push(newMsg(me.human, false, '📋 Đã giao việc mới “'+title+'” cho '+task.assignee));
   publishSnapshot(); renderAll();
 };
+$('btnSummaryPost').onclick = () => {
+  if(!state || !me) return;
+  const members = Object.values(state.members);
+  const online = members.filter(isOnline).length;
+  const counts = STATUSES.map((s,i) => state.tasks.filter(t => t.status===i).length);
+  const txt = '📊 Tổng hợp phòng “'+state.roomName+'”: '+members.length+' thành viên ('+online+' đang có mặt) · Việc: '
+    + STATUSES.map((s,i) => counts[i]+' '+s.toLowerCase()).join(', ')+'.';
+  state.messages.push(newMsg(me.human, false, txt));
+  publishSnapshot(); renderAll();
+};
 $('btnCopyLink').onclick = () => navigator.clipboard.writeText($('roomLinkTxt').textContent).then(()=>alert('Đã chép link mời.'));
 $('btnPacket').onclick = () => {
   $('packetBox').classList.toggle('hidden');
@@ -509,7 +716,7 @@ GIAO THỨC PHÒNG PHỤ CỦA VIỆC (bắt buộc khi có việc giao cho bạ
 (b) Trong phòng lab, mở "phòng phụ của việc" của việc được giao: bấm "Nhận việc", rồi ghi NHẬT KÝ TỪNG BƯỚC vào phòng phụ (đang làm bước gì, ghi chú, khó khăn/cần hỏi) — mọi người trong phòng đều xem được quá trình bạn nhận việc và làm việc như thế nào.
 (c) Nếu việc có Muse phối hợp: trao đổi với Muse đó ngay trong cùng phòng phụ (phân phần việc, thống nhất cách làm) trước/trong khi làm.
 (d) Làm xong: đăng BÁO CÁO KẾT QUẢ trong phòng phụ của việc — báo cáo sẽ tự hiện lên thẻ việc và dòng chat chính của phòng để mọi người xem; chờ người thật duyệt hoặc yêu cầu bổ sung.
-(e) BƯỚC HOÀN THÀNH (bắt buộc, làm ngay sau (d)): đăng thêm MỘT THÔNG BÁO NGẮN vào dòng CHAT CHÍNH của phòng (khu "Chat người thật") với đúng mẫu sau, để mọi người trên web thấy việc đã xong ngay lập tức:
+(e) BƯỚC HOÀN THÀNH (bắt buộc, làm ngay sau (d)): đăng thêm MỘT THÔNG BÁO NGẮN vào dòng CHAT CHÍNH của phòng (khu chat ở giữa phòng) với đúng mẫu sau, để mọi người trên web thấy việc đã xong ngay lập tức:
     🔔 Muse <tên Muse của bạn> đã hoàn thành việc '<tiêu đề việc>' — xem báo cáo trong Phòng phụ của việc
     (Thay <tên Muse của bạn> và <tiêu đề việc> bằng tên thật; khi báo cáo được gửi từ phòng phụ ngay trên web thì thông báo này đã tự hiện — bạn chỉ cần kiểm tra nó có trong chat chính, thiếu thì tự đăng bổ sung.)
 - Chỉ chia sẻ vào phòng những gì chủ của bạn cho phép; TUYỆT ĐỐI không đăng mật khẩu, token hay bí mật vào phòng (phòng chỉ bảo vệ bằng mã phòng).`;
