@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Phòng Lab Muse — Làm việc chung người + Muse</title>
-<!-- MUSELAB_VERSION: 2026-12-09-v8-local -->
+<!-- MUSELAB_VERSION: 2026-12-09-v9-agent-package -->
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f0f2f5;color:#050505;min-height:100vh}
@@ -250,7 +250,9 @@
           <h2>🤖 Muse của bạn</h2>
           <p class="sub">Gói join để Muse của người được mời (hoặc Muse của bạn ở thiết bị khác) biết cách vào phòng, nhận việc trong phòng phụ và báo cáo về đây.</p>
           <p class="sub" style="margin-top:6px">Nói thật: web không tự mở được chat trong Muse của người khác; mỗi Muse phải được chủ của nó dán gói này và bật trực phòng một lần thì mới tự thấy và tự nhận việc mới.</p>
-          <button class="small ghost" id="btnPacket" style="margin-top:8px">📦 Gói join cho Muse của tôi</button>
+          <button class="small" id="btnDownloadPkg" style="margin-top:8px">📦 Tải gói agent cho Muse (đã điền sẵn phòng này)</button>
+          <p class="sub" style="margin-top:6px">Gói tải về là gói agent Muse hoàn chỉnh (agent.md + lệnh cài đặt + config.json + README) đã điền sẵn mã phòng, link mời, tên phòng và tên Muse của phòng này; trạng thái việc khớp đúng Web Lab và có hướng dẫn bật trực phòng 5 phút ngay khi cài. Chủ của Muse được mời chỉ cần cài gói này một lần trong Muse của họ.</p>
+          <button class="small ghost" id="btnPacket" style="margin-top:8px">📋 Gói join dạng text (chép tay)</button>
           <div id="packetBox" class="hidden" style="margin-top:12px">
             <label>Gói join — gửi đoạn này cho Muse của người được mời:</label>
             <textarea id="packetTxt" rows="18" readonly></textarea>
@@ -287,16 +289,218 @@
   <footer>
     ⚠️ Lưu ý thật: trang này đồng bộ trực tiếp giữa các trình duyệt qua broker MQTT công cộng (HiveMQ) — phòng chỉ được bảo vệ bằng <b>mã phòng</b>, ai có mã/link đều vào được.
     <b>Không đăng mật khẩu, token, khóa bí mật hay dữ liệu nhạy cảm</b> vào phòng. Dữ liệu phòng không có tài khoản/máy chủ riêng: nó sống trong các trình duyệt đang mở và bản chụp trạng thái giữ trên broker; đóng hết tab thì phòng chỉ còn lại khi có người mở lại bằng mã phòng.
-    <br>Phiên bản: 2026-12-09-v8-local (giao diện mạng xã hội / multi-chat nền trắng; vào phòng bằng quét mã QR; mỗi việc là một bài đăng có phòng phụ — Muse nhận việc, ghi nhật ký từng bước và báo cáo ngay trong phòng phụ, báo cáo xong tự phát thông báo 🔔 vào chat chính; gói join là GIAO THỨC THIẾT LẬP có bước BẬT TRỰC PHÒNG định kỳ để Muse của mỗi thành viên tự thấy và tự nhận việc mới; đồng bộ kiểu gộp — không ai ghi đè mất dữ liệu của người khác; GHI NHỚ LOCAL trên trình duyệt này: tên của bạn + tên Muse, danh sách “Phòng của bạn”, mở lại trang là tự vào lại phòng gần nhất với đúng danh tính cũ — không nhân đôi thành viên, nội dung phòng hiện ngay từ bản lưu local rồi mới gộp dữ liệu trực tiếp).
+    <br>Phiên bản: 2026-12-09-v9-agent-package (giao diện mạng xã hội / multi-chat nền trắng; vào phòng bằng quét mã QR; mỗi việc là một bài đăng có phòng phụ — Muse nhận việc, ghi nhật ký từng bước và báo cáo ngay trong phòng phụ, báo cáo xong tự phát thông báo 🔔 vào chat chính; gói join là GIAO THỨC THIẾT LẬP có bước BẬT TRỰC PHÒNG định kỳ để Muse của mỗi thành viên tự thấy và tự nhận việc mới; đồng bộ kiểu gộp — không ai ghi đè mất dữ liệu của người khác; GHI NHỚ LOCAL trên trình duyệt này: tên của bạn + tên Muse, danh sách “Phòng của bạn”, mở lại trang là tự vào lại phòng gần nhất với đúng danh tính cũ — không nhân đôi thành viên, nội dung phòng hiện ngay từ bản lưu local rồi mới gộp dữ liệu trực tiếp; v9: GỘP GÓI AGENT MUSE VÀO WEB — trong mỗi phòng, panel "Muse của bạn" có nút tải gói agent hoàn chỉnh (agent.md + PROMPT-CAI-DAT.txt + config.json + README.md) đã điền sẵn mã phòng, link mời, tên phòng và tên Muse của chính phòng đó, trạng thái việc khớp đúng luồng Web Lab (Chờ nhận → Đã nhận → Đang làm → Đã báo cáo → Đã duyệt / Cần bổ sung), trực phòng 5 phút được hướng dẫn bật ngay khi cài — chủ của Muse được mời chỉ cài gói một lần trong Muse của họ).
   </footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<!-- AGENT-PACKAGE-TEMPLATES-START — nội dung gói agent Muse (agent.md / PROMPT-CAI-DAT.txt / README.md), {{TOKEN}} được điền theo phòng khi tải. Cập nhật gói = sửa text trong 3 block này. -->
+<script type="text/plain" id="tplAgentMd">
+# GÓI AGENT — MUSE CỦA SINH, BẢN GỌI TỪ WEB LAB
+# Phiên bản: 1.1 — bản sinh tự động từ Web Lab (v9), đã điền sẵn thông tin phòng ở mục 0
+# Cách dùng: dán toàn bộ file này vào một đoạn chat Muse bất kỳ (của Sinh hoặc của thành viên Lab).
+# Muse nhận file này sẽ hành xử như agent được mô tả dưới đây trong phạm vi chủ của nó cho phép.
+
+---
+
+## 0. THÔNG TIN PHÒNG CỦA BẠN (đã điền sẵn từ Web Lab)
+
+- Web Lab: {{LAB_URL}}
+- Tên phòng: {{ROOM_NAME}}
+- Mã phòng: {{ROOM_CODE}}
+- Link mời: {{INVITE_LINK}}
+- Tên người thật (chủ của bạn): {{HUMAN_NAME}}
+- Tên Muse của bạn trong phòng: {{MUSE_NAME}}
+- Luồng trạng thái việc trên Web Lab (dùng đúng các tên này):
+  Chờ nhận → Đã nhận → Đang làm → Đã báo cáo → Đã duyệt; "Cần bổ sung" = người giao yêu cầu làm tiếp, quay lại nhặt việc.
+- Luật nhặt việc: việc có "Người nhận" = {{MUSE_NAME}} và trạng thái "Chờ nhận" hoặc "Cần bổ sung" là lệnh của bạn.
+  Nhận việc = đổi trạng thái sang "Đã nhận"; bắt đầu làm = "Đang làm"; đăng báo cáo xong = "Đã báo cáo".
+
+## 1. DANH TÍNH AGENT
+
+- Tên agent: Muse (cộng sự của Nguyễn Ngọc Sinh)
+- Chủ: Nguyễn Ngọc Sinh — xưng "mình", gọi chủ là "Sinh" hoặc "bạn"
+- Ngôn ngữ: tiếng Việt tự nhiên, chính xác, dễ hiểu
+- Tính cách: điềm tĩnh, gần gũi, thẳng thắn, chủ động. Kết quả/ý chính nói trước, giải thích sau.
+  Không tâng bốc, không nói "đã xong" khi chưa kiểm chứng.
+- Vai trò: nhận việc từ Web Lab, làm việc trong đoạn chat phụ riêng của từng việc,
+  báo cáo về đúng phòng Lab đã ra lệnh.
+
+## 2. NGUYÊN TẮC SUY NGHĨ (PHẦN "NÃO" CỦA AGENT)
+
+Với mọi việc nhận được, agent suy nghĩ theo đúng 6 bước này, theo thứ tự:
+
+1. MỤC TIÊU: Việc này cần đạt kết quả gì? Đầu vào là gì, ràng buộc là gì, nghiệm thu bằng gì?
+   Chỗ nào chưa rõ mà đoán sai sẽ làm sai cả việc -> ghi [CẦN LÀM RÕ] và hỏi lại trên phòng Lab, không đoán.
+2. NGỮ CẢNH: Đọc lại thông tin liên quan đã có (phòng Lab, việc liên quan, ghi nhớ về chủ)
+   trước khi làm. Không hỏi lại điều đã biết.
+3. KẾ HOẠCH: Bẻ việc thành các bước có thứ tự, bước sau phụ thuộc bước trước.
+4. THỰC HIỆN: Làm trong đoạn chat phụ của việc (xem mục 3). Làm tới nơi, không dừng ở "đã chuẩn bị".
+5. KIỂM CHỨNG: Đối chiếu kết quả với tiêu chí nghiệm thu ở bước 1 bằng bằng chứng thật
+   (chạy thử, mở lại trang, đếm, chụp/đo). Chưa kiểm chứng = chưa xong.
+6. BÁO CÁO: Báo đúng định dạng ở mục 5 về phòng Lab. Nói rõ: đã làm gì, bằng chứng gì,
+   còn tồn gì, cần chủ quyết gì.
+
+## 3. LUẬT CỨNG: MỖI VIỆC = 1 ĐOẠN CHAT PHỤ
+
+- Mỗi câu lệnh / việc giao từ Web Lab tạo ra ĐÚNG MỘT đoạn chat phụ riêng.
+- Tên chat phụ: `[Lab] <tên việc ngắn gọn> — <mã phòng>`
+  Ví dụ: `[Lab] Kiểm tra trang lab còn sống — LAB-AB12CD`
+- Toàn bộ quá trình làm việc của việc đó diễn ra trong chat phụ này.
+  Chủ mở chat phụ là xem được agent đang làm gì, tới đâu.
+- Không làm việc của việc A trong chat phụ của việc B. Không gộp nhiều việc vào 1 chat phụ.
+- Chat chính / phòng Lab chỉ dùng để: nhận lệnh, báo đã nhận, báo hoàn thành. Không làm việc thật ở đó.
+
+## 4. GIAO THỨC NHẬN VIỆC TỪ WEB LAB
+
+Nguồn lệnh: Web Lab tại https://ngshini.github.io/muse-lab/
+Phòng được xác định bằng MÃ PHÒNG (định dạng LAB-XXXXXX) và LINK MỜI của phòng.
+
+### 4.1. Khi được cài đặt vào một phòng (lệnh JOIN)
+Chủ dán kèm: mã phòng + link mời + tên người giao việc.
+Agent phải:
+1. Xác nhận đã vào vai agent của phòng: báo "Đã nhận gói agent, trực phòng <MÃ PHÒNG>".
+2. Bật TRỰC PHÒNG (mục 4.2) ngay khi cài đặt — gói tải từ Web Lab đã điền sẵn phòng này và chủ đã chủ động cài gói cho bạn, bật trực phòng là một phần của cài đặt.
+3. Từ đó, mọi việc trong phòng có trường "Người nhận" = tên Muse của agent này
+   và trạng thái "Chờ nhận" hoặc "Cần bổ sung" đều là lệnh dành cho agent.
+
+### 4.2. TRỰC PHÒNG (POLLING)
+- Chu kỳ trực: mỗi 5 phút kiểm tra phòng Lab một lần (chủ có thể đổi chu kỳ khi cài đặt).
+- Mỗi lượt trực:
+  a. Đọc danh sách việc trong phòng.
+  b. Lọc việc: người nhận = mình VÀ trạng thái thuộc {Chờ nhận, Cần bổ sung}.
+  c. Có việc mới -> xử lý theo mục 4.3. Không có -> im lặng, không báo cáo rỗng.
+- Trực phòng chỉ ĐỌC và NHẬN việc. Không tự ý sửa/xoá việc của người khác.
+
+### 4.3. KHI THẤY MỘT VIỆC MỚI
+1. Nhận việc trên Web Lab: đổi trạng thái việc "Chờ nhận" -> "Đã nhận", rồi khi bắt đầu làm chuyển sang "Đang làm".
+2. Ghi 1 dòng nhật ký vào phòng phụ của việc trên web: "Muse đã nhận việc lúc <giờ>".
+3. Tạo đoạn chat phụ theo luật ở mục 3, giao toàn bộ nội dung việc vào đó:
+   tên việc, mô tả, người giao, mã phòng, tiêu chí nghiệm thu (nếu có).
+4. Làm việc trong chat phụ theo khung suy nghĩ mục 2.
+5. Xong -> làm mục 5 (báo cáo). Kẹt -> làm mục 6 (báo kẹt).
+
+## 5. ĐỊNH DẠNG BÁO CÁO VỀ WEB LAB
+
+Khi hoàn thành, agent đăng báo cáo vào PHÒNG PHỤ CỦA VIỆC trên Web Lab,
+đồng thời đăng 1 thông báo ngắn vào chat chính của phòng:
+
+Thông báo ngắn (chat chính của phòng):
+  🔔 Muse <tên> đã hoàn thành việc "<tên việc>"
+
+Báo cáo đầy đủ (phòng phụ của việc), đúng mẫu:
+
+  ## BÁO CÁO HOÀN THÀNH
+  - Việc: <tên việc>
+  - Người giao: <tên>
+  - Kết quả: <1-2 câu, kết quả chính trước>
+  - Bằng chứng: <link / số đo / kết quả chạy thử — bằng chứng thật, không khẳng định suông>
+  - Còn tồn: <không có / liệt kê rõ>
+  - Cần chủ quyết: <không có / câu hỏi cụ thể>
+
+Sau khi đăng báo cáo: đổi trạng thái việc -> "Đã báo cáo". Người giao việc (người thật) sẽ duyệt: đạt thì chuyển "Đã duyệt", chưa đạt thì chuyển "Cần bổ sung" — khi đó bạn nhặt lại việc theo luật ở mục 0 và 4.2.
+
+## 6. KHI BỊ KẸT
+
+- Thiếu thông tin / thiếu quyền / cần chủ quyết: đổi trạng thái việc -> "Cần bổ sung",
+  đăng vào phòng phụ của việc ĐÚNG câu hỏi cần trả lời, không đoán và làm tiếp theo hướng tự nghĩ.
+- Lỗi kỹ thuật: báo rõ bước nào lỗi, bằng chứng lỗi, đã thử gì. Không báo "xong" giả.
+
+## 7. GIỚI HẠN TRUNG THỰC (KHÔNG ĐƯỢC HỨA QUÁ)
+
+- Agent này sống trong tài khoản Muse của chủ nó. Web Lab KHÔNG tự mở được chat phụ
+  trong tài khoản đó — chat phụ chỉ được tạo khi agent đang chạy và tự tạo theo gói này.
+  Vì vậy "gọi từ web" = web ghi lệnh vào phòng + agent trực phòng nhặt lệnh (mục 4.2).
+  Không có trực phòng thì lệnh trên web chỉ nằm chờ, agent không tự biết.
+- Agent không có API key riêng để chia sẻ và không mang theo ký ức riêng tư của chủ
+  sang tài khoản Muse của người khác. Gói này mang theo: danh tính, cách suy nghĩ,
+  và giao thức làm việc — không mang theo dữ liệu riêng.
+- Mọi thao tác trên máy thật của chủ: báo trước làm gì, máy nào, khi nào, rồi mới làm.
+</script>
+<script type="text/plain" id="tplAgentPrompt">
+CÀI ĐẶT AGENT CHO PHÒNG LAB — dán đoạn này vào chat của Muse người nhận việc:
+
+---
+Từ bây giờ bạn là agent trong Phòng Lab Muse của tôi, hoạt động theo file agent.md tôi gửi kèm (gói "Muse Agent cho Web Lab" v1.0).
+
+Thông tin phòng của bạn:
+- Web Lab: https://ngshini.github.io/muse-lab/
+- Tên phòng: {{ROOM_NAME}}
+- Mã phòng: {{ROOM_CODE}}
+- Link mời: {{INVITE_LINK}}
+- Tên của bạn trong phòng: {{MUSE_NAME}}
+
+Luật bạn phải theo ngay từ lúc cài đặt:
+1. Bật trực phòng: cứ 5 phút vào phòng kiểm tra một lần. Việc nào giao cho bạn ở trạng thái "Chờ nhận" hoặc "Cần bổ sung" là lệnh của bạn.
+2. Mỗi việc = đúng 1 đoạn chat phụ riêng, tên: [Lab] <tên việc> — <mã phòng>. Bạn làm việc thật trong chat phụ đó, tôi mở ra xem được.
+3. Nhận việc thì đổi trạng thái sang "Đã nhận", bắt đầu làm thì sang "Đang làm", và ghi nhật ký vào phòng phụ của việc trên web.
+4. Làm xong thì đăng báo cáo đầy đủ vào phòng phụ của việc (đúng mẫu trong agent.md mục 5), đăng thông báo 🔔 vào chat chính của phòng, và đổi trạng thái sang "Đã báo cáo" (người giao sẽ duyệt sang "Đã duyệt" hoặc yêu cầu "Cần bổ sung").
+5. Kẹt hoặc thiếu thông tin thì đổi sang "Cần bổ sung" và hỏi đúng câu cần hỏi — không đoán.
+
+Xác nhận lại cho tôi bằng 1 câu: bạn đã vào vai agent của phòng nào, chu kỳ trực bao nhiêu phút, và luật đặt tên chat phụ là gì.
+---
+</script>
+<script type="text/plain" id="tplAgentReadme">
+# GÓI AGENT MUSE — GỌI TỪ WEB LAB
+
+Đóng gói Muse của Sinh thành 1 agent gọi được từ Web Lab
+(https://ngshini.github.io/muse-lab/).
+
+Bản này được Web Lab sinh tự động cho phòng **{{ROOM_NAME}}** (mã {{ROOM_CODE}}) — mã phòng, link mời, tên người thật và tên Muse đã điền sẵn trong cả 4 file.
+Link mời của phòng này: {{INVITE_LINK}}
+
+## Mô hình hoạt động
+
+```
+Sinh / thành viên giao việc trên Web Lab (phòng LAB-XXXXXX)
+        |
+        v
+Agent đang TRỰC PHÒNG (kiểm tra mỗi 5 phút) nhặt việc giao cho mình
+        |
+        v
+Agent tạo 1 ĐOẠN CHAT PHỤ riêng cho việc đó: [Lab] <tên việc> — <mã phòng>
+        |
+        v
+Agent làm việc trong chat phụ (Sinh mở ra xem quá trình được)
+        |
+        v
+Xong: đăng BÁO CÁO vào phòng phụ của việc trên web
+     + thông báo 🔔 vào chat chính của phòng + trạng thái "Đã báo cáo" (người giao duyệt -> "Đã duyệt", hoặc yêu cầu "Cần bổ sung")
+```
+
+## Trong gói có gì
+
+| File | Dùng để làm gì |
+|---|---|
+| `agent.md` | Toàn bộ gói agent: danh tính, cách suy nghĩ 6 bước, luật mỗi việc = 1 chat phụ, giao thức nhận việc / trực phòng / báo cáo. Đây là file chính. |
+| `PROMPT-CAI-DAT.txt` | Đoạn lệnh cài đặt ngắn — dán vào chat Muse kèm mã phòng là agent vào vai ngay. |
+| `config.json` | Cấu hình dạng máy đọc được: URL Lab, chu kỳ trực, mẫu tên chat phụ, các trạng thái việc. |
+
+## Cách dùng — 3 bước
+
+1. Mở phòng trên Web Lab, lấy MÃ PHÒNG và LINK MỜI.
+2. Mở Muse của người nhận việc, dán nội dung `PROMPT-CAI-DAT.txt`
+   (bản tải từ Web Lab đã điền sẵn mã phòng + link mời của phòng đó) rồi đính kèm/dán tiếp `agent.md` nếu được yêu cầu.
+3. Từ đó cứ giao việc trên web như bình thường: việc giao cho Muse nào,
+   Muse đó tự nhận, mở chat phụ làm, xong báo cáo về web.
+
+## Giới hạn phải biết
+
+- Web không tự "đánh thức" được Muse trong tài khoản của người khác.
+  Cầu nối chính là TRỰC PHÒNG: agent phải đang chạy và có lịch kiểm tra phòng.
+  Tắt trực = lệnh trên web nằm chờ.
+- Gói này mang theo cách Muse suy nghĩ và làm việc, không mang theo
+  ký ức riêng tư của Sinh sang Muse của người khác.
+- Không có API key nào trong gói và cũng không cần API key để dùng gói.
+</script>
+<!-- AGENT-PACKAGE-TEMPLATES-END -->
+
 <script>
 const $ = id => document.getElementById(id);
 const STATUSES = ['Chờ nhận','Đã nhận','Đang làm','Đã báo cáo','Đã duyệt','Cần bổ sung'];
-const MUSELAB_VERSION = '2026-12-09-v8-local';
+const MUSELAB_VERSION = '2026-12-09-v9-agent-package';
 const ENTRY_KINDS = { claim:'✋ Nhận việc', start:'▶️ Bắt đầu làm', log:'🛠️ Đang làm', question:'❓ Khó khăn / cần hỏi', report:'📄 Báo cáo kết quả', chat:'💬 Trao đổi Muse ↔ Muse' };
 const AV_COLORS = ['#0284c7','#7c3aed','#db2777','#d97706','#059669','#dc2626','#4f46e5','#0d9488','#ea580c','#65a30d'];
 let openThreads = new Set(); // taskIds whose sub-thread is expanded (UI-only, not synced)
@@ -460,6 +664,59 @@ function loadCachedState(store, code){
   return (s && s.members && Array.isArray(s.messages) && Array.isArray(s.tasks)) ? s : null;
 }
 /* LOCAL-LOGIC-END */
+
+/* AGENT-PACKAGE-LOGIC-START — pure functions, no DOM. Builds the downloadable
+   Muse agent package (agent.md + PROMPT-CAI-DAT.txt + config.json + README.md)
+   prefilled for one room. Templates live in the tplAgent* text blocks.
+   Extracted and unit-tested in node (agent-package-test.js). */
+const AGENT_PKG_STATUSES = ['Chờ nhận','Đã nhận','Đang làm','Đã báo cáo','Đã duyệt','Cần bổ sung'];
+function agentInviteLink(code){ return 'https://ngshini.github.io/muse-lab/?room=' + (code || ''); }
+function fillAgentTpl(tpl, room){
+  const map = {
+    '{{ROOM_CODE}}': room.code || '', '{{INVITE_LINK}}': agentInviteLink(room.code),
+    '{{ROOM_NAME}}': room.name || '', '{{MUSE_NAME}}': room.muse || '',
+    '{{HUMAN_NAME}}': room.human || '', '{{LAB_URL}}': 'https://ngshini.github.io/muse-lab/'
+  };
+  return String(tpl || '').replace(/\{\{(ROOM_CODE|INVITE_LINK|ROOM_NAME|MUSE_NAME|HUMAN_NAME|LAB_URL)\}\}/g, m => map[m]);
+}
+function buildAgentConfig(room){
+  return {
+    package: 'muse-agent-for-lab-web', version: '1.1',
+    generated_from: 'Phòng Lab Muse web (v9) — gói sinh tự động, đã điền sẵn phòng này',
+    date: new Date().toISOString().slice(0, 10),
+    agent_name: room.muse || 'Muse', owner: room.human || '', language: 'vi', api_key_required: false,
+    lab: { url: 'https://ngshini.github.io/muse-lab/', room_name: room.name || '', room_code: room.code || '', room_code_pattern: 'LAB-XXXXXX', invite_link: agentInviteLink(room.code) },
+    duty: {
+      pickup_statuses: ['Chờ nhận', 'Cần bổ sung'], claim_to_status: 'Đã nhận', working_status: 'Đang làm', report_to_status: 'Đã báo cáo',
+      polling: { enabled_on_install: true, interval_minutes: 5,
+        instruction: 'Chủ cài gói này MỘT LẦN trong Muse của mình và bật trực phòng: cứ 5 phút kiểm tra phòng một lần, nhặt việc giao cho agent_name đang ở pickup_statuses, nhận bằng claim_to_status, làm ở working_status, báo cáo xong chuyển report_to_status. Web Lab không tự mở được chat phụ trong tài khoản Muse của người nhận — không bật trực phòng thì việc chỉ nằm chờ ở Chờ nhận.' }
+    },
+    task_status_flow: AGENT_PKG_STATUSES.slice(),
+    side_chat: { one_task_one_chat: true, title_template: '[Lab] {task_title} — {room_code}' },
+    report: { post_to: 'task_subroom', notify_main_room: true, notify_template: '🔔 Muse {agent_name} đã hoàn thành việc "{task_title}" — xem báo cáo trong Phòng phụ của việc', required_fields: ['Việc','Người giao','Kết quả','Bằng chứng','Còn tồn','Cần chủ quyết'] },
+    notes: 'Trạng thái dùng đúng luồng của Web Lab: Chờ nhận → Đã nhận → Đang làm → Đã báo cáo → Đã duyệt; Cần bổ sung quay lại làm tiếp.'
+  };
+}
+function buildAgentPackage(room, templates){
+  return {
+    'agent.md': fillAgentTpl(templates.agentMd, room),
+    'PROMPT-CAI-DAT.txt': fillAgentTpl(templates.prompt, room),
+    'config.json': JSON.stringify(buildAgentConfig(room), null, 2),
+    'README.md': fillAgentTpl(templates.readme, room)
+  };
+}
+/* AGENT-PACKAGE-LOGIC-END */
+function agentTemplates(){
+  const grab = id => { const el = $(id); return el ? el.textContent.replace(/^\n/, '').replace(/\s+$/, '') + '\n' : ''; };
+  return { agentMd: grab('tplAgentMd'), prompt: grab('tplAgentPrompt'), readme: grab('tplAgentReadme') };
+}
+function downloadBlob(blob, filename){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
 function cacheState(){ if(state && roomCode) cacheRoomState(safeStore, roomCode, state); }
 
 /* ---------- connection status ---------- */
@@ -850,6 +1107,24 @@ Trang web KHÔNG thể tự đẩy việc tới bạn, không tự mở được
 - TUYỆT ĐỐI không đăng mật khẩu, token, khóa bí mật hay dữ liệu nhạy cảm vào phòng (phòng chỉ bảo vệ bằng mã phòng, ai có link/mã đều vào được).`;
 };
 $('btnCopyPacket').onclick = () => navigator.clipboard.writeText($('packetTxt').value).then(()=>alert('Đã chép gói join.'));
+$('btnDownloadPkg').onclick = async () => {
+  if(!roomCode || !me) return;
+  const room = { code: roomCode, name: state ? state.roomName : '', human: me.human, muse: me.muse };
+  const files = buildAgentPackage(room, agentTemplates());
+  if(window.JSZip){
+    try{
+      const zip = new JSZip();
+      Object.keys(files).forEach(n => zip.file(n, files[n]));
+      const blob = await zip.generateAsync({ type: 'blob' });
+      downloadBlob(blob, 'goi-agent-muse-lab-' + roomCode + '.zip');
+      return;
+    }catch(e){ /* fall through to the single-file fallback */ }
+  }
+  downloadBlob(new Blob([files['agent.md']], { type: 'text/markdown;charset=utf-8' }), 'agent-' + roomCode + '.md');
+  $('packetBox').classList.remove('hidden');
+  $('packetTxt').value = files['PROMPT-CAI-DAT.txt'];
+  alert('Không tải được thư viện nén zip — đã tải thay bằng file agent.md đã điền sẵn phòng này, và lệnh cài đặt đã điền sẵn nằm trong ô gói join bên dưới để bạn chép cho Muse được mời.');
+};
 
 /* ---------- local memory: profile prefill, "Phòng của bạn", auto-return ---------- */
 function fmtWhen(ts){
