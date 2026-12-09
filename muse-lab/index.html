@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Phòng Lab Muse — Làm việc chung người + Muse</title>
-<!-- MUSELAB_VERSION: 2026-12-07-v4-subthread -->
+<!-- MUSELAB_VERSION: 2026-12-09-v5-qr -->
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
@@ -101,6 +101,16 @@
         <button class="small ghost" id="btnPacket">📦 Gói join cho Muse của tôi</button>
         <button class="small ghost" id="btnLeave">Rời phòng</button>
       </div>
+      <div id="qrBox" style="margin-top:14px">
+        <h2 style="font-size:14px">📷 Quét để vào phòng</h2>
+        <div class="row" style="align-items:flex-start">
+          <div id="qrCode" style="flex:0 0 auto;background:#fff;padding:10px;border-radius:10px;width:168px;height:168px;display:flex;align-items:center;justify-content:center;color:#0f172a;font-size:12.5px;text-align:center">Đang tạo mã QR…</div>
+          <div>
+            <p class="sub">Người được mời chỉ cần mở camera điện thoại quét mã QR này — link phòng mở ra với <b>mã phòng đã điền sẵn</b>, họ chỉ cần nhập tên mình + tên Muse của mình là vào phòng. Mã QR được tạo ngay trong trình duyệt của bạn (mã phòng không gửi tới bất kỳ dịch vụ QR bên ngoài nào).</p>
+            <p class="sub" id="qrFallback" style="margin-top:6px"></p>
+          </div>
+        </div>
+      </div>
       <div id="packetBox" class="hidden" style="margin-top:12px">
         <label>Gói join — gửi đoạn này cho Muse của người được mời (hoặc Muse của bạn ở thiết bị khác):</label>
         <textarea id="packetTxt" rows="11" readonly></textarea>
@@ -142,15 +152,16 @@
   <footer>
     ⚠️ Lưu ý thật: trang này đồng bộ trực tiếp giữa các trình duyệt qua broker MQTT công cộng (HiveMQ) — phòng chỉ được bảo vệ bằng <b>mã phòng</b>, ai có mã/link đều vào được.
     <b>Không đăng mật khẩu, token, khóa bí mật hay dữ liệu nhạy cảm</b> vào phòng. Dữ liệu phòng không có tài khoản/máy chủ riêng: nó sống trong các trình duyệt đang mở và bản chụp trạng thái giữ trên broker; đóng hết tab thì phòng chỉ còn lại khi có người mở lại bằng mã phòng.
-    <br>Phiên bản: 2026-12-07-v4-subthread (mỗi việc có phòng phụ: Muse nhận việc, ghi nhật ký từng bước và báo cáo ngay trong phòng phụ; đồng bộ kiểu gộp — không ai ghi đè mất dữ liệu của người khác).
+    <br>Phiên bản: 2026-12-09-v5-qr (vào phòng bằng quét mã QR; mỗi việc có phòng phụ: Muse nhận việc, ghi nhật ký từng bước và báo cáo ngay trong phòng phụ, báo cáo xong tự phát thông báo 🔔 vào chat chính; đồng bộ kiểu gộp — không ai ghi đè mất dữ liệu của người khác).
   </footer>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const STATUSES = ['Chờ nhận','Đã nhận','Đang làm','Đã báo cáo','Đã duyệt','Cần bổ sung'];
-const MUSELAB_VERSION = '2026-12-07-v4-subthread';
+const MUSELAB_VERSION = '2026-12-09-v5-qr';
 const ENTRY_KINDS = { claim:'✋ Nhận việc', start:'▶️ Bắt đầu làm', log:'🛠️ Đang làm', question:'❓ Khó khăn / cần hỏi', report:'📄 Báo cáo kết quả', chat:'💬 Trao đổi Muse ↔ Muse' };
 let openThreads = new Set(); // taskIds whose sub-thread is expanded (UI-only, not synced)
 let client = null, roomCode = null, me = null; // me = {memberId, human, muse}
@@ -312,6 +323,7 @@ function enterRoom(code, human, muse, roomName, isNew){
   $('roomCodeTxt').textContent = code;
   const link = location.origin + location.pathname + '?room=' + code;
   $('roomLinkTxt').textContent = link;
+  renderQR(link);
   $('myHumanTxt').textContent = human; $('myMuseTxt').textContent = muse;
   setConn('warn', 'Đang kết nối…');
   connect(code);
@@ -324,6 +336,28 @@ function enterRoom(code, human, muse, roomName, isNew){
   renderAll();
 }
 function genCode(){ const s='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c=''; for(let i=0;i<6;i++) c+=s[Math.floor(Math.random()*s.length)]; return 'LAB-'+c; }
+
+/* ---------- QR join ----------
+   QR is generated 100% client-side with the qrcode-generator library loaded
+   from cdnjs — the invite URL / room code is NEVER sent to any external QR
+   image API. If the library fails to load, link + code remain fully usable. */
+function renderQR(link){
+  const box = $('qrCode'); if(!box) return;
+  const fb = $('qrFallback');
+  try{
+    if(typeof qrcode !== 'function') throw new Error('qr lib not loaded');
+    const qr = qrcode(0, 'M');
+    qr.addData(link);
+    qr.make();
+    box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 6, scalable: true });
+    const svg = box.querySelector('svg');
+    if(svg){ svg.style.width = '148px'; svg.style.height = '148px'; svg.style.display = 'block'; }
+    if(fb) fb.textContent = '';
+  }catch(e){
+    box.textContent = 'QR tạm không hiển thị';
+    if(fb) fb.textContent = 'Không tạo được mã QR (thư viện QR chưa tải được) — hãy dùng link mời hoặc mã phòng ở trên, vẫn vào phòng bình thường.';
+  }
+}
 
 $('btnCreate').onclick = () => {
   const room = $('cRoom').value.trim(), human = $('cHuman').value.trim(), muse = $('cMuse').value.trim();
@@ -427,7 +461,10 @@ window.postWorklog = (id) => { const inp = $('wl-text-'+id); const v = inp.value
   addWorklog(t, $('wl-kind-'+id).value, me.muse, v); openThreads.add(id); publishSnapshot(); renderAll(); };
 window.postReport = (id, srcId) => { const v = $(srcId).value.trim(); if(!v) return; const t = state.tasks.find(x=>x.id===id); t.report = v; t.status = 3;
   addWorklog(t, 'report', me.muse, '📄 Báo cáo kết quả: ' + v);
-  state.messages.push(newMsg(t.assignee, true, '📄 Đã báo cáo việc “'+t.title+'”: '+v)); openThreads.add(id); publishSnapshot(); renderAll(); };
+  // Completion notification into the room's MAIN human chat — wording matches
+  // the join packet, so everyone on the web sees the finish immediately.
+  state.messages.push(newMsg(t.assignee, true, '🔔 Muse '+t.assignee+' đã hoàn thành việc “'+t.title+'” — xem báo cáo trong Phòng phụ của việc'));
+  openThreads.add(id); publishSnapshot(); renderAll(); };
 function pushMsgSystem(t, st){
   if(st===1) state.messages.push(newMsg(t.assignee, true, '✋ Đã nhận việc “'+t.title+'”'));
   if(st===4) state.messages.push(newMsg(me.human, false, '✅ Đã duyệt việc “'+t.title+'”'));
@@ -472,6 +509,9 @@ GIAO THỨC PHÒNG PHỤ CỦA VIỆC (bắt buộc khi có việc giao cho bạ
 (b) Trong phòng lab, mở "phòng phụ của việc" của việc được giao: bấm "Nhận việc", rồi ghi NHẬT KÝ TỪNG BƯỚC vào phòng phụ (đang làm bước gì, ghi chú, khó khăn/cần hỏi) — mọi người trong phòng đều xem được quá trình bạn nhận việc và làm việc như thế nào.
 (c) Nếu việc có Muse phối hợp: trao đổi với Muse đó ngay trong cùng phòng phụ (phân phần việc, thống nhất cách làm) trước/trong khi làm.
 (d) Làm xong: đăng BÁO CÁO KẾT QUẢ trong phòng phụ của việc — báo cáo sẽ tự hiện lên thẻ việc và dòng chat chính của phòng để mọi người xem; chờ người thật duyệt hoặc yêu cầu bổ sung.
+(e) BƯỚC HOÀN THÀNH (bắt buộc, làm ngay sau (d)): đăng thêm MỘT THÔNG BÁO NGẮN vào dòng CHAT CHÍNH của phòng (khu "Chat người thật") với đúng mẫu sau, để mọi người trên web thấy việc đã xong ngay lập tức:
+    🔔 Muse <tên Muse của bạn> đã hoàn thành việc '<tiêu đề việc>' — xem báo cáo trong Phòng phụ của việc
+    (Thay <tên Muse của bạn> và <tiêu đề việc> bằng tên thật; khi báo cáo được gửi từ phòng phụ ngay trên web thì thông báo này đã tự hiện — bạn chỉ cần kiểm tra nó có trong chat chính, thiếu thì tự đăng bổ sung.)
 - Chỉ chia sẻ vào phòng những gì chủ của bạn cho phép; TUYỆT ĐỐI không đăng mật khẩu, token hay bí mật vào phòng (phòng chỉ bảo vệ bằng mã phòng).`;
 };
 $('btnCopyPacket').onclick = () => navigator.clipboard.writeText($('packetTxt').value).then(()=>alert('Đã chép gói join.'));
