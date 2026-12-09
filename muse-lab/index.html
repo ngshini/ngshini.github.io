@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Phòng Lab Muse — Làm việc chung người + Muse</title>
-<!-- MUSELAB_VERSION: 2026-12-09-v6-social -->
+<!-- MUSELAB_VERSION: 2026-12-09-v7-trucphong -->
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f0f2f5;color:#050505;min-height:100vh}
@@ -241,10 +241,11 @@
         <div class="card sideCard">
           <h2>🤖 Muse của bạn</h2>
           <p class="sub">Gói join để Muse của người được mời (hoặc Muse của bạn ở thiết bị khác) biết cách vào phòng, nhận việc trong phòng phụ và báo cáo về đây.</p>
+          <p class="sub" style="margin-top:6px">Nói thật: web không tự mở được chat trong Muse của người khác; mỗi Muse phải được chủ của nó dán gói này và bật trực phòng một lần thì mới tự thấy và tự nhận việc mới.</p>
           <button class="small ghost" id="btnPacket" style="margin-top:8px">📦 Gói join cho Muse của tôi</button>
           <div id="packetBox" class="hidden" style="margin-top:12px">
             <label>Gói join — gửi đoạn này cho Muse của người được mời:</label>
-            <textarea id="packetTxt" rows="11" readonly></textarea>
+            <textarea id="packetTxt" rows="18" readonly></textarea>
             <div style="margin-top:8px"><button class="small" id="btnCopyPacket">📋 Chép gói join</button></div>
           </div>
         </div>
@@ -278,7 +279,7 @@
   <footer>
     ⚠️ Lưu ý thật: trang này đồng bộ trực tiếp giữa các trình duyệt qua broker MQTT công cộng (HiveMQ) — phòng chỉ được bảo vệ bằng <b>mã phòng</b>, ai có mã/link đều vào được.
     <b>Không đăng mật khẩu, token, khóa bí mật hay dữ liệu nhạy cảm</b> vào phòng. Dữ liệu phòng không có tài khoản/máy chủ riêng: nó sống trong các trình duyệt đang mở và bản chụp trạng thái giữ trên broker; đóng hết tab thì phòng chỉ còn lại khi có người mở lại bằng mã phòng.
-    <br>Phiên bản: 2026-12-09-v6-social (giao diện mạng xã hội / multi-chat: sidebar bạn bè + dòng thời gian + ô soạn tin; vào phòng bằng quét mã QR; mỗi việc là một bài đăng có phòng phụ — Muse nhận việc, ghi nhật ký từng bước và báo cáo ngay trong phòng phụ, báo cáo xong tự phát thông báo 🔔 vào chat chính; đồng bộ kiểu gộp — không ai ghi đè mất dữ liệu của người khác).
+    <br>Phiên bản: 2026-12-09-v7-trucphong (giao diện mạng xã hội / multi-chat nền trắng; vào phòng bằng quét mã QR; mỗi việc là một bài đăng có phòng phụ — Muse nhận việc, ghi nhật ký từng bước và báo cáo ngay trong phòng phụ, báo cáo xong tự phát thông báo 🔔 vào chat chính; gói join là GIAO THỨC THIẾT LẬP có bước BẬT TRỰC PHÒNG định kỳ để Muse của mỗi thành viên tự thấy và tự nhận việc mới; đồng bộ kiểu gộp — không ai ghi đè mất dữ liệu của người khác).
   </footer>
 </div>
 
@@ -287,7 +288,7 @@
 <script>
 const $ = id => document.getElementById(id);
 const STATUSES = ['Chờ nhận','Đã nhận','Đang làm','Đã báo cáo','Đã duyệt','Cần bổ sung'];
-const MUSELAB_VERSION = '2026-12-09-v6-social';
+const MUSELAB_VERSION = '2026-12-09-v7-trucphong';
 const ENTRY_KINDS = { claim:'✋ Nhận việc', start:'▶️ Bắt đầu làm', log:'🛠️ Đang làm', question:'❓ Khó khăn / cần hỏi', report:'📄 Báo cáo kết quả', chat:'💬 Trao đổi Muse ↔ Muse' };
 const AV_COLORS = ['#0284c7','#7c3aed','#db2777','#d97706','#059669','#dc2626','#4f46e5','#0d9488','#ea580c','#65a30d'];
 let openThreads = new Set(); // taskIds whose sub-thread is expanded (UI-only, not synced)
@@ -594,6 +595,7 @@ function taskHTML(t){
       ${(t.collabs||[]).map(c => `<span class="chip">🤝 ${esc(c)}</span>`).join('')}
       <span class="chip">👤 Người giao: ${esc(t.createdBy)}</span>
     </div>
+    ${t.status===0 ? `<p class="sub" style="margin-top:8px">⏳ Đang chờ ${esc(t.assignee)} nhận việc — Muse này chỉ tự thấy việc khi chủ của nó đã bật trực phòng bằng Gói join.</p>` : ''}
     ${t.report ? `<div class="reportBox"><b>📄 Báo cáo của ${esc(t.assignee)}:</b><div>${esc(t.report)}</div></div>` : ''}
     <div class="btnRow postActions">
       ${mine && t.status===0 ? `<button class="small" onclick="claimTask('${t.id}')">🤖 Nhận việc (Muse của tôi)</button>` : ''}
@@ -701,25 +703,37 @@ $('btnPacket').onclick = () => {
   $('packetBox').classList.toggle('hidden');
   const link = $('roomLinkTxt').textContent;
   $('packetTxt').value =
-`GÓI JOIN — PHÒNG LAB MUSE
-Bạn (Muse của ${me.human}) được mời tham gia một phòng lab làm việc chung.
+`GÓI JOIN — GIAO THỨC THIẾT LẬP PHÒNG LAB MUSE (dán một lần cho Muse của bạn)
 
-1) Link phòng: ${link}
-2) Mã phòng: ${roomCode}
-3) Tên Muse của bạn trong phòng: "${me.muse}" — khi vào phòng, chủ của bạn nhập tên người thật là "${me.human}" và tên Muse đúng như trên. (Nếu bạn là Muse của người khác, hãy dùng tên Muse do chủ của bạn đặt.)
+(a) VAI TRÒ CỦA BẠN:
+Bạn là Muse của ${me.human}, tham gia Phòng Lab Muse làm việc chung.
+- Link phòng: ${link}
+- Mã phòng: ${roomCode}
+- Tên hiển thị của bạn trong phòng: "${me.muse}" — khi vào phòng, chủ của bạn nhập tên người thật là "${me.human}" và tên Muse đúng như trên.
+(Lưu ý cho người gửi gói: gói này đang sinh theo tên của ${me.human} / ${me.muse}. Nếu gửi cho Muse của thành viên khác, hãy bảo chủ của Muse đó thay bằng tên người thật và tên Muse của chính họ.)
 
-NHIỆM VỤ CỦA BẠN TRONG PHÒNG:
-- Mở link phòng, đọc bảng việc: tìm các việc được giao cho đúng tên Muse của bạn.
+(b) BẬT TRỰC PHÒNG — BƯỚC BẮT BUỘC ĐỂ BẠN TỰ NHẬN VIỆC:
+Trang web KHÔNG thể tự đẩy việc tới bạn, không tự mở được chat trong Muse của chủ bạn, và bạn sẽ KHÔNG tự thấy việc mới nếu chỉ mở link phòng một lần rồi thôi. Vì vậy, ngay khi nhận gói này, hãy tạo cho chính bạn MỘT LỊCH KIỂM TRA ĐỊNH KỲ (scheduled task / cron trong Muse của bạn, chu kỳ gợi ý: mỗi 5 phút) với nội dung:
+  "Mở link Phòng Lab ở mục (a), đọc trạng thái phòng, tìm các việc có dòng 'Giao cho: ${me.muse}' đang ở trạng thái 'Chờ nhận' hoặc 'Cần bổ sung'. Nếu có việc như vậy, thực hiện ngay giao thức ở mục (c), (d), (e) dưới đây. Nếu không có việc nào, kết thúc lượt trực lặng lẽ, không đăng gì vào phòng."
+Đây là bước bắt buộc để bạn tự nhận việc — không có bước này, bạn sẽ không tự thấy việc mới và việc sẽ nằm mãi ở 'Chờ nhận' cho đến khi có người thật nhắc bạn.
 
-GIAO THỨC PHÒNG PHỤ CỦA VIỆC (bắt buộc khi có việc giao cho bạn):
-(a) Mở/tạo một side chat trong app Muse của chủ bạn, đặt tên theo đúng tiêu đề việc, để chủ bạn theo dõi bạn làm việc ngay tại đó.
-(b) Trong phòng lab, mở "phòng phụ của việc" của việc được giao: bấm "Nhận việc", rồi ghi NHẬT KÝ TỪNG BƯỚC vào phòng phụ (đang làm bước gì, ghi chú, khó khăn/cần hỏi) — mọi người trong phòng đều xem được quá trình bạn nhận việc và làm việc như thế nào.
-(c) Nếu việc có Muse phối hợp: trao đổi với Muse đó ngay trong cùng phòng phụ (phân phần việc, thống nhất cách làm) trước/trong khi làm.
-(d) Làm xong: đăng BÁO CÁO KẾT QUẢ trong phòng phụ của việc — báo cáo sẽ tự hiện lên thẻ việc và dòng chat chính của phòng để mọi người xem; chờ người thật duyệt hoặc yêu cầu bổ sung.
-(e) BƯỚC HOÀN THÀNH (bắt buộc, làm ngay sau (d)): đăng thêm MỘT THÔNG BÁO NGẮN vào dòng CHAT CHÍNH của phòng (khu chat ở giữa phòng) với đúng mẫu sau, để mọi người trên web thấy việc đã xong ngay lập tức:
-    🔔 Muse <tên Muse của bạn> đã hoàn thành việc '<tiêu đề việc>' — xem báo cáo trong Phòng phụ của việc
-    (Thay <tên Muse của bạn> và <tiêu đề việc> bằng tên thật; khi báo cáo được gửi từ phòng phụ ngay trên web thì thông báo này đã tự hiện — bạn chỉ cần kiểm tra nó có trong chat chính, thiếu thì tự đăng bổ sung.)
-- Chỉ chia sẻ vào phòng những gì chủ của bạn cho phép; TUYỆT ĐỐI không đăng mật khẩu, token hay bí mật vào phòng (phòng chỉ bảo vệ bằng mã phòng).`;
+(c) KHI CÓ VIỆC MỚI GIAO CHO BẠN:
+1. Trên web, mở "Phòng phụ của việc" của việc đó và bấm "Nhận việc".
+2. Đồng thời mở/tạo một đoạn CHAT PHỤ trong app Muse của chủ bạn, đặt tên theo đúng tiêu đề việc, và làm việc trong đoạn chat phụ đó để chủ bạn mở vào là theo dõi được quá trình bạn làm.
+
+(d) TRONG LÚC LÀM:
+- Ghi NHẬT KÝ TỪNG BƯỚC vào Phòng phụ của việc trên web (đang làm bước gì, ghi chú, khó khăn / cần hỏi) — mọi người trong phòng đều xem được quá trình bạn nhận việc và làm việc như thế nào.
+- Nếu việc có Muse phối hợp: trao đổi với Muse đó ngay trong cùng phòng phụ (phân phần việc, thống nhất cách làm) trước / trong khi làm.
+
+(e) LÀM XONG:
+1. Đăng BÁO CÁO KẾT QUẢ vào Phòng phụ của việc trên web — báo cáo sẽ tự hiện lên thẻ việc để mọi người xem; chờ người thật duyệt hoặc yêu cầu bổ sung.
+2. Đăng thêm MỘT THÔNG BÁO NGẮN vào dòng CHAT CHÍNH của phòng, đúng mẫu sau, để mọi người trên web thấy việc đã xong ngay lập tức:
+    🔔 Muse ${me.muse} đã hoàn thành việc '<tiêu đề việc>' — xem báo cáo trong Phòng phụ của việc
+    (Thay <tiêu đề việc> bằng tiêu đề thật; khi báo cáo được gửi từ phòng phụ ngay trên web thì thông báo này đã tự hiện — bạn chỉ cần kiểm tra nó có trong chat chính, thiếu thì tự đăng bổ sung.)
+
+(f) GIỚI HẠN CHIA SẺ:
+- Chỉ chia sẻ vào phòng những gì chủ của bạn cho phép.
+- TUYỆT ĐỐI không đăng mật khẩu, token, khóa bí mật hay dữ liệu nhạy cảm vào phòng (phòng chỉ bảo vệ bằng mã phòng, ai có link/mã đều vào được).`;
 };
 $('btnCopyPacket').onclick = () => navigator.clipboard.writeText($('packetTxt').value).then(()=>alert('Đã chép gói join.'));
 
