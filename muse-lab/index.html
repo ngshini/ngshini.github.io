@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Phòng Lab Muse — Làm việc chung người + Muse</title>
-<!-- MUSELAB_VERSION: 2026-12-09-v7-trucphong -->
+<!-- MUSELAB_VERSION: 2026-12-09-v8-local -->
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f0f2f5;color:#050505;min-height:100vh}
@@ -60,6 +60,8 @@
   .heroTitle{font-size:30px;font-weight:800;margin:14px 0 8px;color:#050505}
   .heroSub{font-size:14.5px;line-height:1.6}
   .landingGrid{max-width:920px;margin:0 auto}
+  .myRoomRow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e4e6eb}
+  .myRoomRow:last-child{border-bottom:0}
 
   /* ---------- room shell (social multi-chat) ---------- */
   .shell{display:grid;grid-template-columns:280px minmax(0,1fr) 300px;gap:14px;align-items:start}
@@ -156,6 +158,12 @@
       <div class="logoBadge big">🧪</div>
       <div class="heroTitle">Phòng Lab Muse</div>
       <p class="sub heroSub">Mạng lưới làm việc chung kiểu mạng xã hội: mọi người vào cùng một phòng, chat bàn bạc như group chat, người thật chia việc — Muse của từng người nhận việc, làm trong phòng phụ và báo cáo ngay tại đây cho cả phòng cùng xem.</p>
+    </div>
+    <div id="autoReturn" class="card hidden" style="max-width:920px;margin:0 auto 14px;text-align:center;font-weight:600"></div>
+    <div id="myRooms" class="card hidden" style="max-width:920px;margin:0 auto 14px">
+      <h2>🏠 Phòng của bạn</h2>
+      <div id="myRoomList"></div>
+      <p class="sub" style="margin-top:8px">Danh sách này chỉ lưu trên trình duyệt / thiết bị này — mở lại trang là vào lại được phòng cũ, không cần tạo phòng mới. Bấm ✕ chỉ xóa phòng khỏi danh sách trên máy này, không xóa phòng thật.</p>
     </div>
     <div class="grid landingGrid">
       <div class="card">
@@ -279,7 +287,7 @@
   <footer>
     ⚠️ Lưu ý thật: trang này đồng bộ trực tiếp giữa các trình duyệt qua broker MQTT công cộng (HiveMQ) — phòng chỉ được bảo vệ bằng <b>mã phòng</b>, ai có mã/link đều vào được.
     <b>Không đăng mật khẩu, token, khóa bí mật hay dữ liệu nhạy cảm</b> vào phòng. Dữ liệu phòng không có tài khoản/máy chủ riêng: nó sống trong các trình duyệt đang mở và bản chụp trạng thái giữ trên broker; đóng hết tab thì phòng chỉ còn lại khi có người mở lại bằng mã phòng.
-    <br>Phiên bản: 2026-12-09-v7-trucphong (giao diện mạng xã hội / multi-chat nền trắng; vào phòng bằng quét mã QR; mỗi việc là một bài đăng có phòng phụ — Muse nhận việc, ghi nhật ký từng bước và báo cáo ngay trong phòng phụ, báo cáo xong tự phát thông báo 🔔 vào chat chính; gói join là GIAO THỨC THIẾT LẬP có bước BẬT TRỰC PHÒNG định kỳ để Muse của mỗi thành viên tự thấy và tự nhận việc mới; đồng bộ kiểu gộp — không ai ghi đè mất dữ liệu của người khác).
+    <br>Phiên bản: 2026-12-09-v8-local (giao diện mạng xã hội / multi-chat nền trắng; vào phòng bằng quét mã QR; mỗi việc là một bài đăng có phòng phụ — Muse nhận việc, ghi nhật ký từng bước và báo cáo ngay trong phòng phụ, báo cáo xong tự phát thông báo 🔔 vào chat chính; gói join là GIAO THỨC THIẾT LẬP có bước BẬT TRỰC PHÒNG định kỳ để Muse của mỗi thành viên tự thấy và tự nhận việc mới; đồng bộ kiểu gộp — không ai ghi đè mất dữ liệu của người khác; GHI NHỚ LOCAL trên trình duyệt này: tên của bạn + tên Muse, danh sách “Phòng của bạn”, mở lại trang là tự vào lại phòng gần nhất với đúng danh tính cũ — không nhân đôi thành viên, nội dung phòng hiện ngay từ bản lưu local rồi mới gộp dữ liệu trực tiếp).
   </footer>
 </div>
 
@@ -288,7 +296,7 @@
 <script>
 const $ = id => document.getElementById(id);
 const STATUSES = ['Chờ nhận','Đã nhận','Đang làm','Đã báo cáo','Đã duyệt','Cần bổ sung'];
-const MUSELAB_VERSION = '2026-12-09-v7-trucphong';
+const MUSELAB_VERSION = '2026-12-09-v8-local';
 const ENTRY_KINDS = { claim:'✋ Nhận việc', start:'▶️ Bắt đầu làm', log:'🛠️ Đang làm', question:'❓ Khó khăn / cần hỏi', report:'📄 Báo cáo kết quả', chat:'💬 Trao đổi Muse ↔ Muse' };
 const AV_COLORS = ['#0284c7','#7c3aed','#db2777','#d97706','#059669','#dc2626','#4f46e5','#0d9488','#ea580c','#65a30d'];
 let openThreads = new Set(); // taskIds whose sub-thread is expanded (UI-only, not synced)
@@ -373,6 +381,87 @@ function mergeMemberInto(stateObj, member){
 }
 /* MERGE-LOGIC-END */
 
+/* localStorage access itself can throw in some contexts — wrap reads once.
+   Writes intentionally propagate so callers' try/catch can handle quota. */
+const safeStore = {
+  getItem: k => { try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  setItem: (k, v) => localStorage.setItem(k, v),
+  removeItem: k => { try{ localStorage.removeItem(k); }catch(e){} }
+};
+
+/* LOCAL-LOGIC-START — pure functions over a storage shim ({getItem,setItem,removeItem}).
+   This is the per-browser/per-device memory of the app: the user's profile,
+   their "my rooms" list, a STABLE memberId per room (rejoining must never
+   duplicate the same person in the member list), and a cached snapshot of the
+   latest merged room state so a room renders instantly on re-entry and live
+   MQTT state then merges over it. Extracted and unit-tested in node. */
+const LS_PROFILE_KEY = 'muselab-profile-v1';
+const LS_ROOMS_KEY = 'muselab-rooms-v1';
+const LS_STATE_PREFIX = 'muselab-state-v1-';
+const LS_STATE_MAX = 4000000; // ~4MB guard for cached snapshots
+function lsRead(store, key){ try{ const v = store.getItem(key); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
+function lsWrite(store, key, val){ try{ store.setItem(key, JSON.stringify(val)); return true; }catch(e){ return false; } }
+function loadProfile(store){ const p = lsRead(store, LS_PROFILE_KEY); return (p && (p.human || p.muse)) ? p : null; }
+function saveProfile(store, human, muse){ return lsWrite(store, LS_PROFILE_KEY, { human: human || '', muse: muse || '' }); }
+function loadRooms(store){
+  const arr = lsRead(store, LS_ROOMS_KEY);
+  if(!Array.isArray(arr)) return [];
+  return arr.filter(r => r && r.roomCode).sort((a, b) => (b.lastEnteredAt || 0) - (a.lastEnteredAt || 0));
+}
+function findRoom(store, code){ return loadRooms(store).find(r => r.roomCode === code) || null; }
+function saveRoomRecord(store, rec){
+  if(!rec || !rec.roomCode) return loadRooms(store);
+  const prev = findRoom(store, rec.roomCode) || {};
+  const merged = Object.assign({}, prev, rec);
+  if(!merged.lastEnteredAt) merged.lastEnteredAt = Date.now();
+  const list = loadRooms(store).filter(r => r.roomCode !== rec.roomCode);
+  list.push(merged);
+  list.sort((a, b) => (b.lastEnteredAt || 0) - (a.lastEnteredAt || 0));
+  lsWrite(store, LS_ROOMS_KEY, list);
+  return list;
+}
+function updateRoomName(store, code, name){
+  if(!code || !name) return;
+  const rec = findRoom(store, code); if(!rec || rec.roomName === name) return;
+  rec.roomName = name; // does NOT touch lastEnteredAt
+  lsWrite(store, LS_ROOMS_KEY, loadRooms(store).map(r => r.roomCode === code ? rec : r));
+}
+function removeRoomRecord(store, code){
+  const list = loadRooms(store).filter(r => r.roomCode !== code);
+  lsWrite(store, LS_ROOMS_KEY, list);
+  return list;
+}
+function mostRecentRoom(store){ const l = loadRooms(store); return l.length ? l[0] : null; }
+function samePerson(a, b){ return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); }
+function resolveMemberId(store, code, human, legacyId, newId){
+  const rec = findRoom(store, code);
+  // Stable identity: the id stored for THIS room + THIS person is reused on
+  // every re-entry, so the member list never gains a duplicate of them.
+  if(rec && rec.memberId && samePerson(rec.humanName, human)) return rec.memberId;
+  if(legacyId) return legacyId; // pre-v8 per-room id (muselab-id-<code>); caller already human-checked it
+  return newId; // brand-new room / first entry: caller passes a freshly generated id
+}
+function resolveEntryTarget(store, inviteCode){
+  if(inviteCode) return { mode: 'invite', code: inviteCode }; // an invite link always wins over auto-return
+  const rec = mostRecentRoom(store);
+  if(rec) return { mode: 'auto', room: rec };
+  return { mode: 'landing' };
+}
+function cacheRoomState(store, code, stateObj){
+  if(!code || !stateObj) return false;
+  let s; try{ s = JSON.stringify(stateObj); }catch(e){ return false; }
+  if(!s || s.length > LS_STATE_MAX) return false; // too big — skip caching silently
+  try{ store.setItem(LS_STATE_PREFIX + code, s); return true; }
+  catch(e){ try{ store.removeItem(LS_STATE_PREFIX + code); }catch(_){ } return false; } // quota — drop the cache, never throw
+}
+function loadCachedState(store, code){
+  if(!code) return null;
+  const s = lsRead(store, LS_STATE_PREFIX + code);
+  return (s && s.members && Array.isArray(s.messages) && Array.isArray(s.tasks)) ? s : null;
+}
+/* LOCAL-LOGIC-END */
+function cacheState(){ if(state && roomCode) cacheRoomState(safeStore, roomCode, state); }
+
 /* ---------- connection status ---------- */
 function setConn(kind, txt){
   const dotCls = kind==='on' ? 'dot on' : kind==='warn' ? 'dot warn' : kind==='err' ? 'dot err' : 'dot';
@@ -384,6 +473,7 @@ function setConn(kind, txt){
 /* ---------- sync ---------- */
 function topic(kind){ return 'muselab/' + roomCode + '/' + kind; }
 function publishSnapshot(){
+  cacheState(); // local snapshot cache updates even while the broker is reconnecting
   if(!client || !state || !client.connected) return;
   // Snapshot always carries the MERGED state; receivers merge it, never replace.
   client.publish(topic('state'), JSON.stringify({ clientId: myClientId, updatedAt: Date.now(), state }), { retain:true, qos:1 });
@@ -449,12 +539,28 @@ function connect(code){
 
 /* ---------- room enter/leave ---------- */
 function enterRoom(code, human, muse, roomName, isNew){
-  me = { memberId: uid('m'), human, muse };
-  const saved = localStorage.getItem('muselab-id-' + code);
-  if(saved){ try{ const s = JSON.parse(saved); if(s.human===human) me.memberId = s.memberId; }catch(e){} }
-  localStorage.setItem('muselab-id-' + code, JSON.stringify({ memberId: me.memberId, human }));
-  state = emptyState(roomName);
-  mergeMemberInto(state, { memberId: me.memberId, human, muse, joinedAt: Date.now() });
+  try{ sessionStorage.removeItem('muselab-stay-landing'); }catch(e){}
+  // STABLE IDENTITY: reuse the memberId stored locally for this room + person,
+  // so re-entering never creates a duplicate member in the member list.
+  // A brand-new room has no record, so resolveMemberId falls through to a fresh id.
+  let legacyId = null;
+  try{ const s = JSON.parse(localStorage.getItem('muselab-id-' + code) || 'null'); if(s && s.human === human) legacyId = s.memberId; }catch(e){}
+  const memberId = resolveMemberId(safeStore, code, human, legacyId, uid('m'));
+  me = { memberId, human, muse };
+  try{ localStorage.setItem('muselab-id-' + code, JSON.stringify({ memberId, human })); }catch(e){}
+  // Local memory: profile + this room in "Phòng của bạn" on this device.
+  saveProfile(safeStore, human, muse);
+  const prevRec = findRoom(safeStore, code);
+  saveRoomRecord(safeStore, { roomCode: code, roomName: roomName || (prevRec && prevRec.roomName) || null, memberId, humanName: human, museName: muse, lastEnteredAt: Date.now() });
+  // Start from the locally cached snapshot so the room renders instantly;
+  // live MQTT state then merges over it (merge-by-id, newest wins).
+  state = emptyState(roomName || (prevRec && prevRec.roomName) || null);
+  mergeMemberInto(state, { memberId, human, muse, joinedAt: Date.now() });
+  const cached = loadCachedState(safeStore, code);
+  if(cached){
+    state = mergeStates(state, cached);
+    if(!state.members[memberId]) mergeMemberInto(state, { memberId, human, muse, joinedAt: Date.now() });
+  }
   $('landing').classList.add('hidden'); $('room').classList.remove('hidden');
   $('roomCodeTxt').textContent = code;
   const link = location.origin + location.pathname + '?room=' + code;
@@ -505,7 +611,13 @@ $('btnJoin').onclick = () => {
   if(!code || !human || !muse) return alert('Điền đủ: mã phòng, tên bạn, tên Muse của bạn.');
   enterRoom(code, human, muse, null, false);
 };
-$('btnLeave').onclick = () => location.href = location.pathname;
+$('btnLeave').onclick = () => {
+  // Back to landing WITHOUT deleting the local room record — but remember for
+  // this tab that the user left on purpose, so auto-return doesn't drag them
+  // straight back in. enterRoom() clears this flag again.
+  try{ sessionStorage.setItem('muselab-stay-landing', '1'); }catch(e){}
+  location.href = location.pathname;
+};
 
 /* ---------- invite modal ---------- */
 function openInvite(){ $('inviteModal').classList.remove('hidden'); }
@@ -522,7 +634,9 @@ function renderAll(){
   if(!state) return;
   $('roomTitle').textContent = '🏠 ' + state.roomName + ' — ' + roomCode;
   const mr = $('mRoomTitle'); if(mr) mr.textContent = state.roomName;
+  if(roomCode && state.roomName) updateRoomName(safeStore, roomCode, state.roomName);
   renderMembers(); renderFeed(); fillAssignSelects(); renderSummary();
+  cacheState();
 }
 function isOnline(m){
   return me && (m.memberId===me.memberId || (presence[m.memberId]||0) > Date.now() - ONLINE_WINDOW);
@@ -737,9 +851,57 @@ Trang web KHÔNG thể tự đẩy việc tới bạn, không tự mở được
 };
 $('btnCopyPacket').onclick = () => navigator.clipboard.writeText($('packetTxt').value).then(()=>alert('Đã chép gói join.'));
 
-/* ---------- deep link ---------- */
-const q = new URLSearchParams(location.search).get('room');
-if(q){ $('jCode').value = q.toUpperCase(); }
+/* ---------- local memory: profile prefill, "Phòng của bạn", auto-return ---------- */
+function fmtWhen(ts){
+  if(!ts) return '';
+  try{ return new Date(ts).toLocaleString('vi-VN', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric' }); }catch(e){ return ''; }
+}
+function renderMyRooms(){
+  const box = $('myRooms'); if(!box) return;
+  const rooms = loadRooms(safeStore);
+  if(!rooms.length){ box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  $('myRoomList').innerHTML = rooms.map(r => `
+    <div class="myRoomRow">
+      <span style="font-size:20px">🏠</span>
+      <span style="flex:1;min-width:0">
+        <b>${esc(r.roomName || 'Phòng Lab')}</b> · <span class="mono">${esc(r.roomCode)}</span><br>
+        <span class="sub">👤 ${esc(r.humanName || '')} · 🤖 ${esc(r.museName || '')} · Vào lần cuối: ${esc(fmtWhen(r.lastEnteredAt))}</span>
+      </span>
+      <button class="small" style="flex:0 0 auto" onclick="reenterRoom('${esc(r.roomCode)}')">Vào lại phòng</button>
+      <button class="small ghost" style="flex:0 0 auto" title="Chỉ xóa khỏi danh sách trên máy này — phòng vẫn còn, vào lại được bằng link/mã mời" onclick="forgetRoom('${esc(r.roomCode)}')">✕</button>
+    </div>`).join('');
+}
+window.reenterRoom = (code) => {
+  const r = findRoom(safeStore, code);
+  if(r) enterRoom(code, r.humanName, r.museName, r.roomName, false);
+};
+window.forgetRoom = (code) => {
+  if(!confirm('Xóa phòng này khỏi danh sách "Phòng của bạn" trên thiết bị này? Phòng vẫn tồn tại — bạn vẫn vào lại được bằng link / mã mời.')) return;
+  removeRoomRecord(safeStore, code); // local record only — the room itself is untouched
+  renderMyRooms();
+};
+(function initLocal(){
+  const prof = loadProfile(safeStore);
+  if(prof){
+    if(prof.human){ $('cHuman').value = prof.human; $('jHuman').value = prof.human; }
+    if(prof.muse){ $('cMuse').value = prof.muse; $('jMuse').value = prof.muse; }
+  }
+  renderMyRooms();
+  /* ---------- deep link ---------- */
+  const invite = new URLSearchParams(location.search).get('room');
+  if(invite){ $('jCode').value = invite.toUpperCase(); return; } // invite link always takes priority — never auto-enter a different room
+  let stay = false;
+  try{ stay = sessionStorage.getItem('muselab-stay-landing') === '1'; }catch(e){}
+  if(stay) return; // user just left a room on purpose in this tab — let them pick on the landing
+  const target = resolveEntryTarget(safeStore, null);
+  if(target.mode === 'auto' && target.room){
+    const el = $('autoReturn');
+    if(el){ el.classList.remove('hidden'); el.textContent = '⏳ Đang vào lại phòng “' + (target.room.roomName || target.room.roomCode) + '”…'; }
+    const r = target.room;
+    setTimeout(() => enterRoom(r.roomCode, r.humanName, r.museName, r.roomName, false), 700);
+  }
+})();
 </script>
 </body>
 </html>
