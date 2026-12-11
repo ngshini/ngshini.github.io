@@ -240,17 +240,21 @@
   <section id="view-distance" hidden>
     <section class="metrics two">
       <article class="metric">
-        <div class="metric-top"><span class="name">Khoảng cách mũi</span><span class="channel">BOW</span></div>
-        <div class="reading big"><span id="dist-bow">—</span><small>m</small></div>
-        <div class="metric-footer"><span class="dstate"><i class="dot gray"></i>Chờ dữ liệu</span><span class="dwhen">—</span></div>
+        <div class="metric-top"><span class="name">Cảm biến 1 — Khoảng cách</span><span class="channel">CH 01</span></div>
+        <div class="reading big"><span id="dist1">—</span><small>cm</small></div>
+        <div class="metric-top" style="margin-top:14px"><span class="name">Cảm biến 1 — Vận tốc</span></div>
+        <div class="reading big"><span id="speed1">—</span><small>cm/s</small></div>
+        <div class="metric-footer"><span class="dstate1"><i class="dot gray"></i>Chờ dữ liệu</span><span class="dwhen1">—</span></div>
       </article>
       <article class="metric">
-        <div class="metric-top"><span class="name">Khoảng cách đuôi</span><span class="channel">STERN</span></div>
-        <div class="reading big"><span id="dist-stern">—</span><small>m</small></div>
-        <div class="metric-footer"><span class="dstate"><i class="dot gray"></i>Chờ dữ liệu</span><span class="dwhen">—</span></div>
+        <div class="metric-top"><span class="name">Cảm biến 2 — Khoảng cách</span><span class="channel">CH 02</span></div>
+        <div class="reading big"><span id="dist2">—</span><small>cm</small></div>
+        <div class="metric-top" style="margin-top:14px"><span class="name">Cảm biến 2 — Vận tốc</span></div>
+        <div class="reading big"><span id="speed2">—</span><small>cm/s</small></div>
+        <div class="metric-footer"><span class="dstate2"><i class="dot gray"></i>Chờ dữ liệu</span><span class="dwhen2">—</span></div>
       </article>
     </section>
-    <section class="panel"><div class="empty" id="dist-empty">Chưa có bản tin khoảng cách từ thiết bị.<br>Tab này đọc field distance / bowDistance / sternDistance trên topic kiểm tra khi có thiết bị phát.</div></section>
+    <section class="panel"><div class="empty" id="dist-empty">Chưa có bản tin khoảng cách từ thiết bị.</div></section>
   </section>
 
   <!-- ======= TAB TOC DO TAU ======= -->
@@ -278,14 +282,14 @@
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
 <script>
-const TOPICS = ['bas/BAS_FLOW_001/telemetry', 'bas/BAS_WIND_001/telemetry', 'bas/BAS_TEST_001/telemetry'];
+const TOPICS = ['bas/BAS_FLOW_001/telemetry', 'bas/BAS_WIND_001/telemetry', 'bas/BAS_DIST_001/telemetry', 'bas/BAS_TEST_001/telemetry'];
 const COLORS = ['#2872d6', '#2e8f89', '#b67817'];
 const GAUGE_MAX = 3;
 const fmt = (v, d=3) => v == null ? '—' : v.toLocaleString('vi-VN', {minimumFractionDigits: d, maximumFractionDigits: d});
 const fmtTime = t => new Date(t).toLocaleTimeString('vi-VN', {hour12: false});
 
 // ---------- Tabs ----------
-const TITLES = { water: 'Vận tốc dòng chảy — 3 cảm biến', wind: 'Gió — XFC2-2L', distance: 'Khoảng cách mũi / đuôi', vessel: 'Tốc độ tàu' };
+const TITLES = { water: 'Vận tốc dòng chảy — 3 cảm biến', wind: 'Gió — XFC2-2L', distance: 'Khoảng cách + vận tốc — 2 cảm biến', vessel: 'Tốc độ tàu' };
 document.querySelectorAll('.sensor-tabs button').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('.sensor-tabs button').forEach(x => x.setAttribute('aria-selected', 'false'));
   b.setAttribute('aria-selected', 'true');
@@ -407,13 +411,23 @@ function setPair(prefix, v1, v2, unit) {
 }
 function renderTest(p) {
   if (Array.isArray(p.sensors) && p.device === 'BAS_FLOW_001') { renderFlow(p, 'IoT / MQTT'); return; }
-  const bow = p.bowDistance ?? p.distance, stern = p.sternDistance;
-  if (bow != null || stern != null) {
-    document.getElementById('dist-bow').textContent = bow == null ? '—' : fmt(bow, 2);
-    document.getElementById('dist-stern').textContent = stern == null ? '—' : fmt(stern, 2);
+  // Cam bien khoang cach: BAS_DIST_001 = CH 01, BAS_DIST_002 = CH 02.
+  // distance theo cm, speed theo cm/s.
+  const ch = p.device === 'BAS_DIST_002' ? 2 : (p.device === 'BAS_DIST_001' || p.distance != null || p.bowDistance != null) ? 1 : 0;
+  if (ch) {
+    const dist = p.distance_cm ?? p.distance ?? p.bowDistance;
+    const spd = p.speed_cm_s ?? p.speed;
+    if (dist != null) document.getElementById('dist' + ch).textContent = fmt(dist, 0);
+    if (spd != null) document.getElementById('speed' + ch).textContent = fmt(spd, 0);
     document.getElementById('dist-empty').textContent = 'Đang nhận bản tin khoảng cách từ thiết bị.';
-    document.querySelectorAll('.dstate').forEach(e => e.innerHTML = '<i class="dot"></i>Trực tuyến · Dữ liệu mới');
-    document.querySelectorAll('.dwhen').forEach(e => e.textContent = fmtTime(Date.now()));
+    document.querySelectorAll('.dstate' + ch).forEach(e => e.innerHTML = '<i class="dot"></i>Trực tuyến · Dữ liệu mới');
+    document.querySelectorAll('.dwhen' + ch).forEach(e => e.textContent = fmtTime(Date.now()));
+  }
+  if (p.sternDistance != null) {
+    document.getElementById('dist2').textContent = fmt(p.sternDistance, 0);
+    if (p.sternSpeed != null) document.getElementById('speed2').textContent = fmt(p.sternSpeed, 0);
+    document.querySelectorAll('.dstate2').forEach(e => e.innerHTML = '<i class="dot"></i>Trực tuyến · Dữ liệu mới');
+    document.querySelectorAll('.dwhen2').forEach(e => e.textContent = fmtTime(Date.now()));
   }
   const vs = p.vesselSpeed ?? p.bowSpeed, vh = p.vesselHeading;
   if (vs != null || vh != null) {
